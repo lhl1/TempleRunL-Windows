@@ -84,10 +84,11 @@ namespace TempleRunPCMod
             // 1. Keyboard bindings
             KeyCode kJump = cfg.GetKey(ControlAction.Jump);
             KeyCode kJumpAlt = cfg.GetKey(ControlAction.JumpAlt);
+            bool spaceAsJump = (kJump == KeyCode.Space || kJumpAlt == KeyCode.Space || !cfg.IsKeyBoundAnywhere(KeyCode.Space));
             bool spaceDown = Input.GetKeyDown(KeyCode.Space);
-            if (KeyDown(kJump) || KeyDown(kJumpAlt) || spaceDown)
+            if (KeyDown(kJump) || KeyDown(kJumpAlt) || (spaceAsJump && spaceDown))
             {
-                if (spaceDown)
+                if (spaceAsJump && spaceDown)
                 {
                     if (Time.time - s_lastSpaceTime < 0.28f)
                     {
@@ -103,15 +104,16 @@ namespace TempleRunPCMod
                 pc.TimeSinceShouldJump = 0f;
             }
 
-            if (KeyDown(cfg.GetKey(ControlAction.AngelWings)))
+            if (KeyDown(cfg.GetKey(ControlAction.AngelWings)) || KeyDown(cfg.GetKey(ControlAction.AngelWingsAlt)))
             {
                 gc.UseAngelWings();
             }
 
             KeyCode kSlide = cfg.GetKey(ControlAction.Slide);
             KeyCode kSlideAlt = cfg.GetKey(ControlAction.SlideAlt);
-            if (KeyDown(kSlide) || KeyDown(kSlideAlt) ||
-                Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl))
+            bool lCtrlFallback = (!cfg.IsKeyBoundAnywhere(KeyCode.LeftControl) && Input.GetKeyDown(KeyCode.LeftControl));
+            bool rCtrlFallback = (!cfg.IsKeyBoundAnywhere(KeyCode.RightControl) && Input.GetKeyDown(KeyCode.RightControl));
+            if (KeyDown(kSlide) || KeyDown(kSlideAlt) || lCtrlFallback || rCtrlFallback)
             {
                 pc.ShouldSlide = true;
                 pc.TimeSinceShouldSlide = 0f;
@@ -122,7 +124,9 @@ namespace TempleRunPCMod
             KeyCode kRight = cfg.GetKey(ControlAction.Right);
             KeyCode kRightAlt = cfg.GetKey(ControlAction.RightAlt);
             KeyCode kTiltLeft = cfg.GetKey(ControlAction.TiltLeft);
+            KeyCode kTiltLeftAlt = cfg.GetKey(ControlAction.TiltLeftAlt);
             KeyCode kTiltRight = cfg.GetKey(ControlAction.TiltRight);
+            KeyCode kTiltRightAlt = cfg.GetKey(ControlAction.TiltRightAlt);
 
             bool wantRightDown = KeyDown(kRight) || KeyDown(kRightAlt);
             bool wantLeftDown = KeyDown(kLeft) || KeyDown(kLeftAlt);
@@ -142,13 +146,13 @@ namespace TempleRunPCMod
 
             float tiltTarget = 0f;
             float maxTilt = 0.75f * Mathf.Clamp(cfg.TiltSensitivity, 0.4f, 2.5f);
-            if (KeyHeld(kTiltLeft) || Input.GetKey(KeyCode.Z) ||
-                (turn == null && (KeyHeld(kLeft) || KeyHeld(kLeftAlt))))
+            if (KeyHeld(kTiltLeft) || KeyHeld(kTiltLeftAlt) ||
+                (!cfg.SeparateTurnAndTilt && turn == null && (KeyHeld(kLeft) || KeyHeld(kLeftAlt))))
             {
                 tiltTarget -= maxTilt;
             }
-            if (KeyHeld(kTiltRight) || Input.GetKey(KeyCode.X) ||
-                (turn == null && (KeyHeld(kRight) || KeyHeld(kRightAlt))))
+            if (KeyHeld(kTiltRight) || KeyHeld(kTiltRightAlt) ||
+                (!cfg.SeparateTurnAndTilt && turn == null && (KeyHeld(kRight) || KeyHeld(kRightAlt))))
             {
                 tiltTarget += maxTilt;
             }

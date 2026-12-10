@@ -62,22 +62,67 @@ namespace TempleRunPCMod
             Add("lbl_scroll_spd", "商店/成就滚轮速度: {0}x", "Mouse Wheel Speed: {0}x");
             Add("lbl_mouse_swipe", "鼠标左键滑屏手势 (类手机滑动)", "Mouse Drag Swipe Gesture");
             Add("lbl_gamepad", "手柄支持 (Xbox / DirectInput)", "Gamepad Support (XInput)");
-            Add("sec_keybinds", "按键绑定 (点击按钮后按下新键)", "Key Bindings (Click to Rebind)");
-            Add("press_any_key", "请按键... (Esc 取消)", "Press Key... (Esc Cancel)");
-            Add("btn_reset_keys", "恢复默认键位", "Reset Default Keys");
+            Add("lbl_separate_turn_tilt", "左右转向与倾斜分离 (A/D 转向, Q/E 倾斜)", "Separate Turn & Tilt (A/D Turn, Q/E Tilt)");
+            Add("sec_keybinds", "按键绑定", "Key Bindings");
+            Add("lbl_key_presets", "一键按键预设:", "Quick Key Presets:");
+            Add("preset_0", "默认分离 (WASD+QE)", "Default Split (WASD+QE)");
+            Add("preset_1", "经典合体 (转弯兼倾斜)", "Classic Combined (WASD)");
+            Add("preset_2", "双手分工 (方向键+AD倾)", "Two-Hand (Arrows+AD)");
+            Add("preset_3", "左手单手 (WASD+QE+空格)", "Left-Hand (WASD+QE+Spc)");
+            Add("toast_preset_applied", "已应用键位预设: {0}", "Applied key preset: {0}");
+            Add("col_action", "跑酷操作", "Action");
+            Add("col_primary", "主按键", "Primary");
+            Add("col_secondary", "副按键", "Secondary");
+            Add("sec_sys_keys", "系统快捷键 (左键改键 / 右键清空)", "System Hotkeys (Click Rebind / Right-Click Clear)");
+            Add("key_hint_tip", "左键点击改键 | 按 Esc 取消 | 右键按钮直接清空", "Left-Click Rebind | Esc Cancel | Right-Click Clear");
+            Add("press_any_key", "按键...", "Key...");
+            Add("press_key_short", "按键...", "Key...");
+            Add("rebind_banner", "正在绑定 [{0}] — 请按下任意新键", "Binding [{0}] — Press any key");
+            Add("btn_clear_key", "清空 (---)", "Unbind");
+            Add("btn_cancel_rebind", "取消 (Esc)", "Cancel (Esc)");
+            Add("toast_rebind_cancel", "已取消改键", "Rebinding cancelled");
+            Add("toast_key_cleared", "已清空按键: {0}", "Unbound: {0}");
+            Add("toast_key_swapped", "已绑定 {0} (原 [{1}] 已清空)", "Bound {0} (cleared duplicate from [{1}])");
+            Add("btn_reset_keys", "恢复默认", "Reset");
+            Add("btn_reset_section", "恢复默认", "Reset");
+            Add("toast_section_reset", "已恢复本模块默认设置", "Module settings restored to defaults");
 
-            // Action names
+            // Gameplay key rows (Multi-column)
+            Add("row_Jump", "跳跃", "Jump");
+            Add("row_Slide", "滑铲", "Slide");
+            Add("row_Left_split", "左转", "Turn Left");
+            Add("row_Left_comb", "左转 / 左倾", "Turn/Tilt Left");
+            Add("row_Right_split", "右转", "Turn Right");
+            Add("row_Right_comb", "右转 / 右倾", "Turn/Tilt Right");
+            Add("row_TiltLeft", "左倾 (直道)", "Tilt Left");
+            Add("row_TiltRight", "右倾 (直道)", "Tilt Right");
+            Add("row_AngelWings", "天使之翼", "Angel Wings");
+
+            // System hotkey short labels (2-column)
+            Add("sys_Pause", "暂停/恢复", "Pause");
+            Add("sys_QuickRestart", "局内重开", "Quick Rst");
+            Add("sys_RestartFromIntro", "开头重开", "Intro Rst");
+            Add("sys_FreeCamera", "自由镜头", "FreeCam");
+            Add("sys_Fullscreen", "全屏切换", "Fullscreen");
+            Add("sys_Screenshot", "游戏截图", "Shot");
+            Add("sys_OpenMenu", "设置菜单", "PC Menu");
+            Add("sys_Mute", "全局静音", "Mute");
+
+            // Action names (for Rebind banner & duplicate notice)
             Add("act_Jump", "跳跃 (主)", "Jump (Primary)");
-            Add("act_JumpAlt", "跳跃 (副) / Space", "Jump (Alt) / Space");
+            Add("act_JumpAlt", "跳跃 (副)", "Jump (Secondary)");
             Add("act_Slide", "滑铲 (主)", "Slide (Primary)");
-            Add("act_SlideAlt", "滑铲 (副) / Ctrl", "Slide (Alt) / Ctrl");
-            Add("act_Left", "左转 / 左倾 (主)", "Left / Tilt Left (Pri)");
-            Add("act_LeftAlt", "左转 / 左倾 (副)", "Left / Tilt Left (Alt)");
-            Add("act_Right", "右转 / 右倾 (主)", "Right / Tilt Right (Pri)");
-            Add("act_RightAlt", "右转 / 右倾 (副)", "Right / Tilt Right (Alt)");
-            Add("act_TiltLeft", "纯左倾 (直道微调)", "Pure Tilt Left");
-            Add("act_TiltRight", "纯右倾 (直道微调)", "Pure Tilt Right");
-            Add("act_AngelWings", "天使之翼 (或双击Space)", "Angel Wings (or 2x Space)");
+            Add("act_SlideAlt", "滑铲 (副)", "Slide (Secondary)");
+            Add("act_Left", "左转 (主)", "Left (Primary)");
+            Add("act_LeftAlt", "左转 (副)", "Left (Secondary)");
+            Add("act_Right", "右转 (主)", "Right (Primary)");
+            Add("act_RightAlt", "右转 (副)", "Right (Secondary)");
+            Add("act_TiltLeft", "左倾 (主)", "Tilt Left (Primary)");
+            Add("act_TiltLeftAlt", "左倾 (副)", "Tilt Left (Secondary)");
+            Add("act_TiltRight", "右倾 (主)", "Tilt Right (Primary)");
+            Add("act_TiltRightAlt", "右倾 (副)", "Tilt Right (Secondary)");
+            Add("act_AngelWings", "天使之翼 (主)", "Angel Wings (Primary)");
+            Add("act_AngelWingsAlt", "天使之翼 (副)", "Angel Wings (Secondary)");
             Add("act_Pause", "暂停 / 恢复游戏", "Pause / Resume");
             Add("act_QuickRestart", "局内快捷重开", "Quick Restart");
             Add("act_RestartFromIntro", "从神庙开场重开", "Restart Intro Cutscene");
@@ -194,8 +239,8 @@ namespace TempleRunPCMod
             Add("btn_cancel", "取消", "Cancel");
 
             // Hints & Toasts
-            Add("hint_bar", "左键滑屏 | W/Space 跳 | S/Ctrl 滑 | A/D 转向 | F 复活 | F2 自由镜头 | Esc 暂停 | F1 菜单",
-                            "Mouse Swipe | W/Space Jump | S/Ctrl Slide | A/D Turn | F Wings | F2 FreeCam | Esc Pause | F1 Menu");
+            Add("hint_bar", "左键滑屏 | W/Space 跳 | S/Ctrl 滑 | A/D 转向 | Q/E 倾斜 | F 复活 | F2 镜头 | F1 菜单",
+                            "Mouse Swipe | W/Spc Jump | S/Ctrl Slide | A/D Turn | Q/E Tilt | F Wings | F2 Cam | F1 Menu");
             Add("toast_shot", "截图已保存: {0}", "Screenshot saved: {0}");
             Add("toast_slot_saved", "已保存存档槽位: {0}", "Save slot created: {0}");
             Add("toast_slot_loaded", "已加载存档槽位: {0}", "Save slot loaded: {0}");
@@ -285,14 +330,30 @@ namespace TempleRunPCMod
                 case KeyCode.LeftArrow: return "← Left";
                 case KeyCode.RightArrow: return "→ Right";
                 case KeyCode.Return: return "Enter";
+                case KeyCode.Space: return "Space";
                 case KeyCode.LeftControl: return "L-Ctrl";
                 case KeyCode.RightControl: return "R-Ctrl";
                 case KeyCode.LeftShift: return "L-Shift";
                 case KeyCode.RightShift: return "R-Shift";
                 case KeyCode.LeftAlt: return "L-Alt";
                 case KeyCode.RightAlt: return "R-Alt";
+                case KeyCode.Comma: return ",";
+                case KeyCode.Period: return ".";
+                case KeyCode.Slash: return "/";
+                case KeyCode.Semicolon: return ";";
+                case KeyCode.Quote: return "'";
+                case KeyCode.LeftBracket: return "[";
+                case KeyCode.RightBracket: return "]";
+                case KeyCode.Backslash: return "\\";
+                case KeyCode.Minus: return "-";
+                case KeyCode.Equals: return "=";
+                case KeyCode.BackQuote: return "`";
                 case KeyCode.None: return "---";
-                default: return k.ToString();
+                default:
+                    string s = k.ToString();
+                    if (s.StartsWith("Alpha") && s.Length == 6) return s.Substring(5);
+                    if (s.StartsWith("Keypad") && s.Length > 6) return "Num" + s.Substring(6);
+                    return s;
             }
         }
     }

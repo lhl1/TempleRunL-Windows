@@ -332,7 +332,11 @@ namespace TempleRunPCMod
             bool menuPaused = (MenuUI != null && MenuUI.IsInputBlocked);
             ModManager.Tick(GameController.SharedInstance, menuPaused);
 
-            if (MenuUI != null && MenuUI.IsRebinding) return;
+            if (MenuUI != null)
+            {
+                MenuUI.TickRebind(Config);
+                if (MenuUI.SuppressGlobalHotkeys) return;
+            }
             if (V194Features.IsSaveMeShowing) return;
 
             HandleIntroSkip();
@@ -639,65 +643,63 @@ namespace TempleRunPCMod
 
             if (m_verifyStage == 0 && elapsed >= 1.5)
             {
-                // Keep exact defaults from fresh config (Menu = zh, Game = en)
+                Config.ResetAllDefaults();
                 Config.ShowCornerMenuButton = true;
                 GameLocalization.EnsureInitialized(Config.GameLanguage);
                 GameLocalization.ApplyLanguage(Config.GameLanguage);
-                if (MainMenu.Instance != null) MainMenu.Instance.SlideIn(null);
+                MenuUI.ActiveTab = 0;
+                MenuUI.OpenMenu();
                 m_verifyStage = 1;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 1 && elapsed >= 1.4)
+            else if (m_verifyStage == 1 && elapsed >= 0.7)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "01_default_menu_zh_game_en.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "01_tab0_display_resets.png"));
                 m_verifyStage = 2;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 2 && elapsed >= 0.3)
             {
-                Config.GameLanguage = "zh";
-                GameLocalization.ApplyLanguage("zh");
+                MenuUI.ActiveTab = 1;
                 m_verifyStage = 3;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 3 && elapsed >= 0.9)
+            else if (m_verifyStage == 3 && elapsed >= 0.6)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "02_menu_zh_game_zh.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "02_tab1_controls_multicolumn.png"));
                 m_verifyStage = 4;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 4 && elapsed >= 0.3)
             {
-                Config.Language = "en";
+                MenuUI.StartRebindForTesting(ControlAction.Left);
                 m_verifyStage = 5;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 5 && elapsed >= 0.7)
+            else if (m_verifyStage == 5 && elapsed >= 0.5)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "03_menu_en_game_zh.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "03_tab1_rebinding_active.png"));
                 m_verifyStage = 6;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 6 && elapsed >= 0.3)
             {
-                Config.Language = "zh";
-                Config.GameLanguage = "en";
-                GameLocalization.ApplyLanguage("en");
+                MenuUI.CancelRebind(Config);
+                bool escStayedOpen = (MenuUI.IsMenuOpen && !MenuUI.IsRebinding && MenuUI.SuppressGlobalHotkeys);
+                Debug.Log("[TempleRunPC] REBIND_ESC_STAYED_OPEN=" + escStayedOpen);
                 MenuUI.ActiveTab = 2;
-                MenuUI.OpenMenu();
                 m_verifyStage = 7;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 7 && elapsed >= 0.6)
+            else if (m_verifyStage == 7 && elapsed >= 0.5)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "04_pcmenu_dual_lang.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "04_tab2_audio_resets.png"));
                 m_verifyStage = 8;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 8 && elapsed >= 0.2)
             {
-                Config.Language = "zh";
-                Config.GameLanguage = "en";
+                Config.ResetAllDefaults();
                 Config.Save();
                 if (gc != null && gc.IsGameStarted) gc.Pause();
                 Application.Quit();

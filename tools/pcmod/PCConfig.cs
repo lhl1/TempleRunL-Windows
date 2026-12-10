@@ -31,8 +31,11 @@ namespace TempleRunPCMod
         Right,
         RightAlt,
         TiltLeft,
+        TiltLeftAlt,
         TiltRight,
+        TiltRightAlt,
         AngelWings,
+        AngelWingsAlt,
         Pause,
         QuickRestart,
         RestartFromIntro,
@@ -67,6 +70,7 @@ namespace TempleRunPCMod
         public float TiltSensitivity = 1.0f;
         public bool EnableMouseSwipe = true;
         public bool EnableGamepad = true;
+        public bool SeparateTurnAndTilt = true;
         public float MouseScrollSpeed = 1.8f;
 
         // Audio & Experience
@@ -99,17 +103,8 @@ namespace TempleRunPCMod
 
         public PCConfig()
         {
-            string uiCulture = "";
-            try { uiCulture = CultureInfo.CurrentUICulture.Name; } catch {}
-            if (Application.systemLanguage == SystemLanguage.Chinese ||
-                uiCulture.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-            {
-                Language = "zh";
-            }
-            else
-            {
-                Language = "en";
-            }
+            Language = "zh";
+            GameLanguage = "en";
             ResetKeyBindings();
             ResolveIniPath();
         }
@@ -153,20 +148,119 @@ namespace TempleRunPCMod
             Keys[action] = key;
         }
 
+        public bool IsKeyBoundAnywhere(KeyCode kc)
+        {
+            if (kc == KeyCode.None) return false;
+            foreach (KeyValuePair<ControlAction, KeyCode> kv in Keys)
+            {
+                if (kv.Value == kc) return true;
+            }
+            return false;
+        }
+
+        public ControlAction? ClearDuplicateKey(ControlAction target, KeyCode newKey)
+        {
+            if (newKey == KeyCode.None) return null;
+            List<ControlAction> toClear = new List<ControlAction>();
+            foreach (KeyValuePair<ControlAction, KeyCode> kv in Keys)
+            {
+                if (kv.Key != target && kv.Value == newKey)
+                {
+                    toClear.Add(kv.Key);
+                }
+            }
+            if (toClear.Count == 0) return null;
+            for (int i = 0; i < toClear.Count; i++)
+            {
+                Keys[toClear[i]] = KeyCode.None;
+            }
+            return toClear[0];
+        }
+
+        public void ApplyKeyPreset(int presetIndex)
+        {
+            if (presetIndex == 1)
+            {
+                // Classic combined turn + tilt
+                SeparateTurnAndTilt = false;
+                Keys[ControlAction.Jump] = KeyCode.W;
+                Keys[ControlAction.JumpAlt] = KeyCode.UpArrow;
+                Keys[ControlAction.Slide] = KeyCode.S;
+                Keys[ControlAction.SlideAlt] = KeyCode.DownArrow;
+                Keys[ControlAction.Left] = KeyCode.A;
+                Keys[ControlAction.LeftAlt] = KeyCode.LeftArrow;
+                Keys[ControlAction.Right] = KeyCode.D;
+                Keys[ControlAction.RightAlt] = KeyCode.RightArrow;
+                Keys[ControlAction.TiltLeft] = KeyCode.Q;
+                Keys[ControlAction.TiltLeftAlt] = KeyCode.Z;
+                Keys[ControlAction.TiltRight] = KeyCode.E;
+                Keys[ControlAction.TiltRightAlt] = KeyCode.X;
+                Keys[ControlAction.AngelWings] = KeyCode.F;
+                Keys[ControlAction.AngelWingsAlt] = KeyCode.None;
+            }
+            else if (presetIndex == 2)
+            {
+                // Two-hand split: Arrow keys turn/jump/slide + A/D (or Q/E) tilt
+                SeparateTurnAndTilt = true;
+                Keys[ControlAction.Jump] = KeyCode.UpArrow;
+                Keys[ControlAction.JumpAlt] = KeyCode.Space;
+                Keys[ControlAction.Slide] = KeyCode.DownArrow;
+                Keys[ControlAction.SlideAlt] = KeyCode.LeftControl;
+                Keys[ControlAction.Left] = KeyCode.LeftArrow;
+                Keys[ControlAction.LeftAlt] = KeyCode.None;
+                Keys[ControlAction.Right] = KeyCode.RightArrow;
+                Keys[ControlAction.RightAlt] = KeyCode.None;
+                Keys[ControlAction.TiltLeft] = KeyCode.A;
+                Keys[ControlAction.TiltLeftAlt] = KeyCode.Q;
+                Keys[ControlAction.TiltRight] = KeyCode.D;
+                Keys[ControlAction.TiltRightAlt] = KeyCode.E;
+                Keys[ControlAction.AngelWings] = KeyCode.F;
+                Keys[ControlAction.AngelWingsAlt] = KeyCode.RightShift;
+            }
+            else if (presetIndex == 3)
+            {
+                // Left-hand ergonomics: Space jump, Ctrl/S slide, A/D turn, Q/E tilt
+                SeparateTurnAndTilt = true;
+                Keys[ControlAction.Jump] = KeyCode.Space;
+                Keys[ControlAction.JumpAlt] = KeyCode.W;
+                Keys[ControlAction.Slide] = KeyCode.LeftControl;
+                Keys[ControlAction.SlideAlt] = KeyCode.S;
+                Keys[ControlAction.Left] = KeyCode.A;
+                Keys[ControlAction.LeftAlt] = KeyCode.None;
+                Keys[ControlAction.Right] = KeyCode.D;
+                Keys[ControlAction.RightAlt] = KeyCode.None;
+                Keys[ControlAction.TiltLeft] = KeyCode.Q;
+                Keys[ControlAction.TiltLeftAlt] = KeyCode.Z;
+                Keys[ControlAction.TiltRight] = KeyCode.E;
+                Keys[ControlAction.TiltRightAlt] = KeyCode.C;
+                Keys[ControlAction.AngelWings] = KeyCode.F;
+                Keys[ControlAction.AngelWingsAlt] = KeyCode.LeftShift;
+            }
+            else
+            {
+                // Preset 0 (Default Split): A/D turn, Q/E tilt
+                SeparateTurnAndTilt = true;
+                Keys[ControlAction.Jump] = KeyCode.W;
+                Keys[ControlAction.JumpAlt] = KeyCode.UpArrow;
+                Keys[ControlAction.Slide] = KeyCode.S;
+                Keys[ControlAction.SlideAlt] = KeyCode.DownArrow;
+                Keys[ControlAction.Left] = KeyCode.A;
+                Keys[ControlAction.LeftAlt] = KeyCode.LeftArrow;
+                Keys[ControlAction.Right] = KeyCode.D;
+                Keys[ControlAction.RightAlt] = KeyCode.RightArrow;
+                Keys[ControlAction.TiltLeft] = KeyCode.Q;
+                Keys[ControlAction.TiltLeftAlt] = KeyCode.Z;
+                Keys[ControlAction.TiltRight] = KeyCode.E;
+                Keys[ControlAction.TiltRightAlt] = KeyCode.X;
+                Keys[ControlAction.AngelWings] = KeyCode.F;
+                Keys[ControlAction.AngelWingsAlt] = KeyCode.None;
+            }
+        }
+
         public void ResetKeyBindings()
         {
             Keys.Clear();
-            Keys[ControlAction.Jump] = KeyCode.W;
-            Keys[ControlAction.JumpAlt] = KeyCode.UpArrow;
-            Keys[ControlAction.Slide] = KeyCode.S;
-            Keys[ControlAction.SlideAlt] = KeyCode.DownArrow;
-            Keys[ControlAction.Left] = KeyCode.A;
-            Keys[ControlAction.LeftAlt] = KeyCode.LeftArrow;
-            Keys[ControlAction.Right] = KeyCode.D;
-            Keys[ControlAction.RightAlt] = KeyCode.RightArrow;
-            Keys[ControlAction.TiltLeft] = KeyCode.Q;
-            Keys[ControlAction.TiltRight] = KeyCode.E;
-            Keys[ControlAction.AngelWings] = KeyCode.F;
+            ApplyKeyPreset(0);
             Keys[ControlAction.Pause] = KeyCode.P;
             Keys[ControlAction.QuickRestart] = KeyCode.R;
             Keys[ControlAction.RestartFromIntro] = KeyCode.F5;
@@ -177,37 +271,63 @@ namespace TempleRunPCMod
             Keys[ControlAction.Mute] = KeyCode.M;
         }
 
-        public void ResetAllDefaults()
+        public void ResetWindowDefaults()
         {
             WindowMode = WindowModeType.Windowed;
             WindowWidth = 540;
             WindowHeight = 960;
             AspectMode = AspectModeType.AdaptiveWidescreen;
+        }
+
+        public void ResetQualityDefaults()
+        {
             VSync = true;
             TargetFPS = 60;
             MSAA = 4;
             Anisotropic = true;
             CameraFOV = 50f;
             AlwaysOnTop = false;
+        }
+
+        public void ResetInputOptionsDefaults()
+        {
             TiltSensitivity = 1.0f;
             EnableMouseSwipe = true;
             EnableGamepad = true;
+            SeparateTurnAndTilt = true;
             MouseScrollSpeed = 1.8f;
-            MasterMuted = false;
+        }
+
+        public void ResetWindowsUxDefaults()
+        {
             PauseOnFocusLoss = true;
             MuteInBackground = true;
             SkipIntroCamera = false;
             ShowFpsHud = false;
             ShowKeyHints = true;
             ShowCornerMenuButton = true;
+            Language = "zh";
+            GameLanguage = "en";
+        }
+
+        public void ResetV194Defaults()
+        {
             EnableSaveMe = true;
             EnableMilestones = true;
             EnableSpawnMegaCoin = true;
             EnableSpawnMagnet = true;
             EnableSpawnInvisibility = true;
             EnableSpawnBoost = true;
-            Language = "zh";
-            GameLanguage = "en";
+        }
+
+        public void ResetAllDefaults()
+        {
+            ResetWindowDefaults();
+            ResetQualityDefaults();
+            ResetInputOptionsDefaults();
+            MasterMuted = false;
+            ResetWindowsUxDefaults();
+            ResetV194Defaults();
             ResetKeyBindings();
         }
 
@@ -274,6 +394,7 @@ namespace TempleRunPCMod
                 if (k == "TiltSensitivity") TiltSensitivity = Mathf.Clamp(ParseFloat(v, 1.0f), 0.4f, 2.5f);
                 else if (k == "EnableMouseSwipe") EnableMouseSwipe = ParseBool(v, EnableMouseSwipe);
                 else if (k == "EnableGamepad") EnableGamepad = ParseBool(v, EnableGamepad);
+                else if (k == "SeparateTurnAndTilt") SeparateTurnAndTilt = ParseBool(v, SeparateTurnAndTilt);
                 else if (k == "MouseScrollSpeed") MouseScrollSpeed = Mathf.Clamp(ParseFloat(v, 1.8f), 0.2f, 5.0f);
             }
             else if (section == "Keys")
@@ -342,6 +463,7 @@ namespace TempleRunPCMod
             sb.AppendLine("TiltSensitivity=" + TiltSensitivity.ToString("0.00", CultureInfo.InvariantCulture));
             sb.AppendLine("EnableMouseSwipe=" + (EnableMouseSwipe ? "true" : "false"));
             sb.AppendLine("EnableGamepad=" + (EnableGamepad ? "true" : "false"));
+            sb.AppendLine("SeparateTurnAndTilt=" + (SeparateTurnAndTilt ? "true" : "false"));
             sb.AppendLine("MouseScrollSpeed=" + MouseScrollSpeed.ToString("0.00", CultureInfo.InvariantCulture));
             sb.AppendLine();
 

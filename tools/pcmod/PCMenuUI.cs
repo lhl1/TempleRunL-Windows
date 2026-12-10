@@ -15,6 +15,7 @@ namespace TempleRunPCMod
 
         private bool m_pausedByMenu = false;
         private ControlAction? m_rebinding = null;
+        private int m_suppressHotkeysUntilFrame = -1;
         private Vector2 m_scrollPos = Vector2.zero;
 
         private string m_newSlotLabel = "run1";
@@ -35,6 +36,79 @@ namespace TempleRunPCMod
         private static readonly string[] s_charNames = new string[] {
             "Guy", "Scarlett", "Barry", "Karma", "Montana", "Francisco", "Zack"
         };
+        private static readonly KeyCode[] s_bindableKeys = new KeyCode[] {
+            KeyCode.A, KeyCode.B, KeyCode.C, KeyCode.D, KeyCode.E, KeyCode.F, KeyCode.G,
+            KeyCode.H, KeyCode.I, KeyCode.J, KeyCode.K, KeyCode.L, KeyCode.M, KeyCode.N,
+            KeyCode.O, KeyCode.P, KeyCode.Q, KeyCode.R, KeyCode.S, KeyCode.T, KeyCode.U,
+            KeyCode.V, KeyCode.W, KeyCode.X, KeyCode.Y, KeyCode.Z,
+            KeyCode.Alpha0, KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4,
+            KeyCode.Alpha5, KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8, KeyCode.Alpha9,
+            KeyCode.Keypad0, KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4,
+            KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad8, KeyCode.Keypad9,
+            KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow,
+            KeyCode.Space, KeyCode.Return, KeyCode.Tab, KeyCode.Backspace, KeyCode.Delete,
+            KeyCode.Insert, KeyCode.Home, KeyCode.End, KeyCode.PageUp, KeyCode.PageDown,
+            KeyCode.LeftShift, KeyCode.RightShift,
+            KeyCode.LeftControl, KeyCode.RightControl,
+            KeyCode.LeftAlt, KeyCode.RightAlt,
+            KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4, KeyCode.F5, KeyCode.F6,
+            KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F10, KeyCode.F11, KeyCode.F12,
+            KeyCode.Comma, KeyCode.Period, KeyCode.Slash, KeyCode.Semicolon, KeyCode.Quote,
+            KeyCode.LeftBracket, KeyCode.RightBracket, KeyCode.Backslash,
+            KeyCode.Minus, KeyCode.Equals, KeyCode.BackQuote
+        };
+
+        public bool SuppressGlobalHotkeys
+        {
+            get { return m_rebinding.HasValue || Time.frameCount <= m_suppressHotkeysUntilFrame; }
+        }
+
+        public void StartRebindForTesting(ControlAction act)
+        {
+            m_rebinding = act;
+        }
+
+        public void CancelRebind(PCConfig cfg)
+        {
+            if (!m_rebinding.HasValue) return;
+            m_rebinding = null;
+            m_suppressHotkeysUntilFrame = Time.frameCount + 2;
+            if (cfg != null) ShowToast(PCLocale.T(cfg, "toast_rebind_cancel"));
+        }
+
+        public void TickRebind(PCConfig cfg)
+        {
+            if (!m_rebinding.HasValue || cfg == null) return;
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                CancelRebind(cfg);
+                return;
+            }
+
+            if (!Input.anyKeyDown) return;
+
+            for (int i = 0; i < s_bindableKeys.Length; i++)
+            {
+                KeyCode k = s_bindableKeys[i];
+                if (Input.GetKeyDown(k))
+                {
+                    ControlAction target = m_rebinding.Value;
+                    ControlAction? displaced = cfg.ClearDuplicateKey(target, k);
+                    cfg.SetKey(target, k);
+                    cfg.Save();
+                    m_rebinding = null;
+                    m_suppressHotkeysUntilFrame = Time.frameCount + 2;
+                    if (displaced.HasValue)
+                    {
+                        ShowToast(PCLocale.T(cfg, "toast_key_swapped",
+                            PCLocale.FormatKey(k),
+                            PCLocale.T(cfg, "act_" + displaced.Value.ToString())));
+                    }
+                    return;
+                }
+            }
+        }
 
         public bool IsInputBlocked
         {
@@ -212,18 +286,8 @@ namespace TempleRunPCMod
         {
             if (!m_rebinding.HasValue) return;
             Event ev = Event.current;
-            if (ev != null && ev.type == EventType.KeyDown && ev.keyCode != KeyCode.None)
+            if (ev != null && (ev.type == EventType.KeyDown || ev.type == EventType.KeyUp))
             {
-                if (ev.keyCode == KeyCode.Escape)
-                {
-                    m_rebinding = null;
-                }
-                else
-                {
-                    cfg.SetKey(m_rebinding.Value, ev.keyCode);
-                    cfg.Save();
-                    m_rebinding = null;
-                }
                 ev.Use();
             }
         }
@@ -456,7 +520,12 @@ namespace TempleRunPCMod
         private void DrawTabDisplay(PCConfig cfg)
         {
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_window"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_window", delegate
+            {
+                cfg.ResetWindowDefaults();
+                DisplayAdapter.ApplyWindowMode(cfg);
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             GUILayout.Label(PCLocale.T(cfg, "lbl_win_mode"), PCMenuTheme.StyleLabelMuted);
@@ -507,7 +576,13 @@ namespace TempleRunPCMod
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_quality"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_quality", delegate
+            {
+                cfg.ResetQualityDefaults();
+                DisplayAdapter.ApplyGraphics(cfg);
+                Win32Window.SetAlwaysOnTop(cfg.AlwaysOnTop);
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_vsync"), cfg.VSync, delegate(bool v)
@@ -601,7 +676,11 @@ namespace TempleRunPCMod
         private void DrawTabControls(PCConfig cfg)
         {
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_input_opts"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_input_opts", delegate
+            {
+                cfg.ResetInputOptionsDefaults();
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             GUILayout.Label(PCLocale.T(cfg, "lbl_tilt_sens", cfg.TiltSensitivity.ToString("0.00")), PCMenuTheme.StyleLabel);
@@ -622,45 +701,166 @@ namespace TempleRunPCMod
                 cfg.EnableGamepad = v;
                 cfg.Save();
             });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_separate_turn_tilt"), cfg.SeparateTurnAndTilt, delegate(bool v)
+            {
+                cfg.SeparateTurnAndTilt = v;
+                cfg.Save();
+            });
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(PCLocale.T(cfg, "sec_keybinds"), PCMenuTheme.StyleSectionHeader);
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button(PCLocale.T(cfg, "btn_reset_keys"), PCMenuTheme.StyleButton, GUILayout.Width(130f)))
+            DrawCardHeaderWithReset(cfg, "sec_keybinds", delegate
             {
                 cfg.ResetKeyBindings();
                 m_rebinding = null;
                 cfg.Save();
-                ShowToast(PCLocale.T(cfg, "toast_keys_reset"));
-            }
-            GUILayout.EndHorizontal();
+            });
             GUILayout.Space(4f);
 
-            Array actions = Enum.GetValues(typeof(ControlAction));
-            for (int i = 0; i < actions.Length; i++)
+            // 4 Quick Presets (2x2 Grid)
+            GUILayout.Label(PCLocale.T(cfg, "lbl_key_presets"), PCMenuTheme.StyleLabelMuted);
+            GUILayout.BeginHorizontal();
+            DrawPresetButton(cfg, 0);
+            DrawPresetButton(cfg, 1);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            DrawPresetButton(cfg, 2);
+            DrawPresetButton(cfg, 3);
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(4f);
+            GUILayout.Label(PCLocale.T(cfg, "key_hint_tip"), PCMenuTheme.StyleLabelMuted);
+
+            // Active Rebinding Banner (supports Clear or Cancel without Esc closing menu)
+            if (m_rebinding.HasValue)
             {
-                ControlAction act = (ControlAction)actions.GetValue(i);
-                GUILayout.BeginHorizontal();
-                GUILayout.Label(PCLocale.T(cfg, "act_" + act.ToString()), PCMenuTheme.StyleLabel);
+                GUILayout.Space(4f);
+                GUILayout.BeginHorizontal(PCMenuTheme.StyleCard);
+                GUILayout.Label(PCLocale.T(cfg, "rebind_banner", PCLocale.T(cfg, "act_" + m_rebinding.Value.ToString())), PCMenuTheme.StyleSectionHeader);
                 GUILayout.FlexibleSpace();
-                bool waiting = (m_rebinding.HasValue && m_rebinding.Value == act);
-                string btnTxt = waiting ? PCLocale.T(cfg, "press_any_key") : PCLocale.FormatKey(cfg.GetKey(act));
-                GUIStyle st = waiting ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton;
-                if (GUILayout.Button(btnTxt, st, GUILayout.Width(160f)))
+                if (GUILayout.Button(PCLocale.T(cfg, "btn_clear_key"), PCMenuTheme.StyleButton, GUILayout.Width(82f)))
                 {
-                    m_rebinding = waiting ? (ControlAction?)null : act;
+                    ControlAction clrAct = m_rebinding.Value;
+                    cfg.SetKey(clrAct, KeyCode.None);
+                    cfg.Save();
+                    m_rebinding = null;
+                    ShowToast(PCLocale.T(cfg, "toast_key_cleared", PCLocale.T(cfg, "act_" + clrAct.ToString())));
+                }
+                if (GUILayout.Button(PCLocale.T(cfg, "btn_cancel_rebind"), PCMenuTheme.StyleButtonDanger, GUILayout.Width(82f)))
+                {
+                    CancelRebind(cfg);
                 }
                 GUILayout.EndHorizontal();
             }
+
+            GUILayout.Space(6f);
+
+            // Multi-Column Gameplay Bindings Table (Action | Primary | Secondary)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(PCLocale.T(cfg, "col_action"), PCMenuTheme.StyleLabelMuted);
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(PCLocale.T(cfg, "col_primary"), PCMenuTheme.StyleLabelCenter, GUILayout.Width(104f));
+            GUILayout.Label(PCLocale.T(cfg, "col_secondary"), PCMenuTheme.StyleLabelCenter, GUILayout.Width(104f));
+            GUILayout.EndHorizontal();
+
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, "row_Jump"), ControlAction.Jump, ControlAction.JumpAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, "row_Slide"), ControlAction.Slide, ControlAction.SlideAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, cfg.SeparateTurnAndTilt ? "row_Left_split" : "row_Left_comb"), ControlAction.Left, ControlAction.LeftAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, cfg.SeparateTurnAndTilt ? "row_Right_split" : "row_Right_comb"), ControlAction.Right, ControlAction.RightAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, "row_TiltLeft"), ControlAction.TiltLeft, ControlAction.TiltLeftAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, "row_TiltRight"), ControlAction.TiltRight, ControlAction.TiltRightAlt);
+            DrawKeyPairRow(cfg, PCLocale.T(cfg, "row_AngelWings"), ControlAction.AngelWings, ControlAction.AngelWingsAlt);
+
+            GUILayout.Space(8f);
+            GUILayout.Label(PCLocale.T(cfg, "sec_sys_keys"), PCMenuTheme.StyleSectionHeader);
+            GUILayout.Space(3f);
+
+            // 2-Column System Hotkeys Grid
+            DrawSysKeyGridRow(cfg, ControlAction.Pause, "sys_Pause", ControlAction.QuickRestart, "sys_QuickRestart");
+            DrawSysKeyGridRow(cfg, ControlAction.RestartFromIntro, "sys_RestartFromIntro", ControlAction.FreeCamera, "sys_FreeCamera");
+            DrawSysKeyGridRow(cfg, ControlAction.Fullscreen, "sys_Fullscreen", ControlAction.Screenshot, "sys_Screenshot");
+            DrawSysKeyGridRow(cfg, ControlAction.OpenMenu, "sys_OpenMenu", ControlAction.Mute, "sys_Mute");
             GUILayout.EndVertical();
+        }
+
+        private void DrawPresetButton(PCConfig cfg, int idx)
+        {
+            if (GUILayout.Button(PCLocale.T(cfg, "preset_" + idx), PCMenuTheme.StyleButton, GUILayout.Height(28f)))
+            {
+                cfg.ApplyKeyPreset(idx);
+                m_rebinding = null;
+                cfg.Save();
+                ShowToast(PCLocale.T(cfg, "toast_preset_applied", PCLocale.T(cfg, "preset_" + idx)));
+            }
+        }
+
+        private void DrawKeyPairRow(PCConfig cfg, string label, ControlAction pri, ControlAction sec)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, PCMenuTheme.StyleLabel);
+            GUILayout.FlexibleSpace();
+            DrawKeyCell(cfg, pri, 104f);
+            DrawKeyCell(cfg, sec, 104f);
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawSysKeyGridRow(PCConfig cfg, ControlAction leftAct, string leftKey, ControlAction rightAct, string rightKey)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(PCLocale.T(cfg, leftKey), PCMenuTheme.StyleLabel);
+            GUILayout.FlexibleSpace();
+            DrawKeyCell(cfg, leftAct, 80f);
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(PCLocale.T(cfg, rightKey), PCMenuTheme.StyleLabel);
+            GUILayout.FlexibleSpace();
+            DrawKeyCell(cfg, rightAct, 80f);
+            GUILayout.EndHorizontal();
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawKeyCell(PCConfig cfg, ControlAction act, float width)
+        {
+            bool waiting = (m_rebinding.HasValue && m_rebinding.Value == act);
+            string btnTxt = waiting ? PCLocale.T(cfg, "press_key_short") : PCLocale.FormatKey(cfg.GetKey(act));
+            GUIStyle st = waiting ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton;
+            if (GUILayout.Button(btnTxt, st, GUILayout.Width(width), GUILayout.Height(26f)))
+            {
+                m_rebinding = waiting ? (ControlAction?)null : act;
+            }
+            Event ev = Event.current;
+            if (ev != null && ev.type == EventType.MouseDown && ev.button == 1)
+            {
+                Rect lastRect = GUILayoutUtility.GetLastRect();
+                if (lastRect.Contains(ev.mousePosition))
+                {
+                    if (waiting) m_rebinding = null;
+                    cfg.SetKey(act, KeyCode.None);
+                    cfg.Save();
+                    ShowToast(PCLocale.T(cfg, "toast_key_cleared", PCLocale.T(cfg, "act_" + act.ToString())));
+                    ev.Use();
+                }
+            }
         }
 
         private void DrawTabAudioAndUX(PCConfig cfg)
         {
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_audio"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_audio", delegate
+            {
+                AudioManager audioMgr = AudioManager.Instance;
+                if (audioMgr != null)
+                {
+                    audioMgr.MusicVolume = 0.5f;
+                    if (audioMgr.MusicVolumeSlider != null) audioMgr.MusicVolumeSlider.sliderValue = 0.5f;
+                    audioMgr.SoundVolume = 0.75f;
+                    if (audioMgr.SoundVolumeSlider != null) audioMgr.SoundVolumeSlider.sliderValue = 0.75f;
+                }
+                cfg.MasterMuted = false;
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             AudioManager am = AudioManager.Instance;
@@ -691,7 +891,12 @@ namespace TempleRunPCMod
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_windows_ux"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_windows_ux", delegate
+            {
+                cfg.ResetWindowsUxDefaults();
+                GameLocalization.ApplyLanguage(cfg.GameLanguage);
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_focus_pause"), cfg.PauseOnFocusLoss, delegate(bool v) { cfg.PauseOnFocusLoss = v; cfg.Save(); });
@@ -740,7 +945,11 @@ namespace TempleRunPCMod
 
             GUILayout.Space(6f);
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_v194"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_v194", delegate
+            {
+                cfg.ResetV194Defaults();
+                cfg.Save();
+            });
             GUILayout.Space(4f);
 
             DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_enable_saveme"), cfg.EnableSaveMe, delegate(bool v) { cfg.EnableSaveMe = v; cfg.Save(); });
@@ -888,15 +1097,13 @@ namespace TempleRunPCMod
         private void DrawTabMods(PCConfig cfg)
         {
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(PCLocale.T(cfg, "sec_mod_survival"), PCMenuTheme.StyleSectionHeader);
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button(PCLocale.T(cfg, "btn_mod_reset"), PCMenuTheme.StyleButton, GUILayout.Width(110f)))
+            DrawCardHeaderWithReset(cfg, "sec_mod_survival", delegate
             {
-                ModManager.ResetAll();
-                ShowToast(PCLocale.T(cfg, "toast_mod_updated"));
-            }
-            GUILayout.EndHorizontal();
+                ModManager.GodMode = false;
+                ModManager.InfiniteWings = false;
+                ModManager.NoStumble = false;
+                ModManager.AutoTurn = false;
+            });
             GUILayout.Space(4f);
 
             DrawToggleRow(cfg, PCLocale.T(cfg, "mod_god"), ModManager.GodMode, delegate(bool v) { ModManager.GodMode = v; });
@@ -906,7 +1113,14 @@ namespace TempleRunPCMod
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(PCMenuTheme.StyleCard);
-            GUILayout.Label(PCLocale.T(cfg, "sec_mod_physics"), PCMenuTheme.StyleSectionHeader);
+            DrawCardHeaderWithReset(cfg, "sec_mod_physics", delegate
+            {
+                ModManager.PermanentMagnet = false;
+                ModManager.SuperJump = false;
+                ModManager.HyperCoins = false;
+                ModManager.TimeScale = 1.0f;
+                ModManager.SpeedMultiplier = 1.0f;
+            });
             GUILayout.Space(4f);
 
             DrawToggleRow(cfg, PCLocale.T(cfg, "mod_perm_magnet"), ModManager.PermanentMagnet, delegate(bool v) { ModManager.PermanentMagnet = v; });
@@ -1098,6 +1312,19 @@ namespace TempleRunPCMod
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
+        }
+
+        private void DrawCardHeaderWithReset(PCConfig cfg, string titleKey, Action onReset)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(PCLocale.T(cfg, titleKey), PCMenuTheme.StyleSectionHeader);
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(PCLocale.T(cfg, "btn_reset_section"), PCMenuTheme.StyleButton, GUILayout.Width(76f), GUILayout.Height(24f)))
+            {
+                onReset();
+                ShowToast(PCLocale.T(cfg, "toast_section_reset"));
+            }
+            GUILayout.EndHorizontal();
         }
 
         private void DrawToggleRow(PCConfig cfg, string label, bool current, Action<bool> onChanged)
