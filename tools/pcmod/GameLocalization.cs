@@ -75,7 +75,7 @@ namespace TempleRunPCMod
 
         public static void ApplyLanguage(string lang)
         {
-            if (lang != "zh" && lang != "en") lang = "zh";
+            if (lang != "zh" && lang != "en") lang = "en";
             s_currentLang = lang;
             if (!s_loaded)
             {

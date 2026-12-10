@@ -48,6 +48,7 @@ namespace TempleRunPCMod
         public const string AppVersion = "v1.3.0";
         public const string AppAuthor = "LHL";
         public string Language = "zh";
+        public string GameLanguage = "en";
 
         // Display & Graphics
         public WindowModeType WindowMode = WindowModeType.Windowed;
@@ -205,6 +206,8 @@ namespace TempleRunPCMod
             EnableSpawnMagnet = true;
             EnableSpawnInvisibility = true;
             EnableSpawnBoost = true;
+            Language = "zh";
+            GameLanguage = "en";
             ResetKeyBindings();
         }
 
@@ -247,6 +250,7 @@ namespace TempleRunPCMod
             if (section == "System" || section == "")
             {
                 if (k == "Language" && (v == "zh" || v == "en")) Language = v;
+                else if (k == "GameLanguage" && (v == "zh" || v == "en")) GameLanguage = v;
             }
             else if (section == "Display")
             {
@@ -318,6 +322,7 @@ namespace TempleRunPCMod
             sb.AppendLine("Author=" + AppAuthor);
             sb.AppendLine("Version=" + AppVersion);
             sb.AppendLine("Language=" + Language);
+            sb.AppendLine("GameLanguage=" + GameLanguage);
             sb.AppendLine();
 
             sb.AppendLine("[Display]");

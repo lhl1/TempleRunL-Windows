@@ -313,8 +313,8 @@ namespace TempleRunPCMod
             DisplayAdapter.TickPendingWindowAdjust(Config);
             UpdateAudioState();
 
-            GameLocalization.EnsureInitialized(Config.Language);
-            GameLocalization.PeriodicSync(Config.Language);
+            GameLocalization.EnsureInitialized(Config.GameLanguage);
+            GameLocalization.PeriodicSync(Config.GameLanguage);
 
             if (!string.IsNullOrEmpty(m_verifyDir))
             {
@@ -639,154 +639,69 @@ namespace TempleRunPCMod
 
             if (m_verifyStage == 0 && elapsed >= 1.5)
             {
-                Config.Language = "zh";
+                // Keep exact defaults from fresh config (Menu = zh, Game = en)
                 Config.ShowCornerMenuButton = true;
-                Config.EnableSaveMe = true;
-                Config.EnableMilestones = true;
-                GameLocalization.EnsureInitialized("zh");
-                GameLocalization.ApplyLanguage("zh");
+                GameLocalization.EnsureInitialized(Config.GameLanguage);
+                GameLocalization.ApplyLanguage(Config.GameLanguage);
                 if (MainMenu.Instance != null) MainMenu.Instance.SlideIn(null);
                 m_verifyStage = 1;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 1 && elapsed >= 1.4)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "01_mainmenu_zh.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "01_default_menu_zh_game_en.png"));
                 m_verifyStage = 2;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 2 && elapsed >= 0.3)
             {
-                ModManager.AddCoinsToRecord(2500);
-                if (MainMenu.Instance != null) MainMenu.Instance.HideAll();
-                if (StoreGUI.Instance != null) StoreGUI.Instance.SlideIn(MainMenu.Instance);
+                Config.GameLanguage = "zh";
+                GameLocalization.ApplyLanguage("zh");
                 m_verifyStage = 3;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 3 && elapsed >= 1.2)
+            else if (m_verifyStage == 3 && elapsed >= 0.9)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "02_store_zh.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "02_menu_zh_game_zh.png"));
                 m_verifyStage = 4;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 4 && elapsed >= 0.3)
             {
-                if (StoreGUI.Instance != null) StoreGUI.Instance.HideAll();
-                if (MainMenu.Instance != null) MainMenu.Instance.SlideIn(null);
                 Config.Language = "en";
-                GameLocalization.ApplyLanguage("en");
                 m_verifyStage = 5;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 5 && elapsed >= 1.2)
+            else if (m_verifyStage == 5 && elapsed >= 0.7)
             {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "03_mainmenu_en.png"));
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "03_menu_en_game_zh.png"));
                 m_verifyStage = 6;
                 m_stageStart = DateTime.UtcNow;
             }
             else if (m_verifyStage == 6 && elapsed >= 0.3)
             {
                 Config.Language = "zh";
-                GameLocalization.ApplyLanguage("zh");
-                Config.WindowMode = WindowModeType.Windowed;
-                Config.WindowWidth = 1280;
-                Config.WindowHeight = 720;
-                Config.AspectMode = AspectModeType.AdaptiveWidescreen;
-                Config.ShowFpsHud = true;
-                DisplayAdapter.ApplyWindowMode(Config);
-                RestartFromIntroCutscene();
-                if (gc != null) gc.IsTutorialMode = false;
+                Config.GameLanguage = "en";
+                GameLocalization.ApplyLanguage("en");
+                MenuUI.ActiveTab = 2;
+                MenuUI.OpenMenu();
                 m_verifyStage = 7;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 7 && elapsed >= 2.8)
+            else if (m_verifyStage == 7 && elapsed >= 0.6)
             {
-                if (gc != null)
-                {
-                    gc.IsTutorialMode = false;
-                    ModManager.TriggerBoost(false);
-                    if (gc.GamePlayer != null) gc.GamePlayer.CoinCountTotal = 125;
-                }
+                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "04_pcmenu_dual_lang.png"));
                 m_verifyStage = 8;
                 m_stageStart = DateTime.UtcNow;
             }
-            else if (m_verifyStage == 8 && elapsed >= 3.8)
-            {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "04_gameplay_zh_milestone.png"));
-                m_verifyStage = 9;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 9 && elapsed >= 0.3)
-            {
-                Config.WindowWidth = 540;
-                Config.WindowHeight = 960;
-                Config.LastFreeSaveDate = "";
-                DisplayAdapter.ApplyWindowMode(Config);
-                if (gc != null)
-                {
-                    gc.IsTutorialMode = false;
-                    if (gc.GamePlayer != null)
-                    {
-                        gc.GamePlayer.CoinCountTotal = 125;
-                        gc.GamePlayer.BoostDistanceLeft = 0f;
-                    }
-                }
-                ModManager.TriggerDeathPreview(CharacterPlayer.DeathTypes.kDeathTypeBurnt);
-                m_verifyStage = 10;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 10 && elapsed >= 1.2)
-            {
-                if (!V194Features.IsSaveMeShowing && gc != null)
-                {
-                    V194Features.OnBeforeEndGame(gc, Config);
-                }
-                m_verifyStage = 11;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 11 && elapsed >= 0.5)
-            {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "05_saveme_zh.png"));
-                m_verifyStage = 12;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 12 && elapsed >= 0.3)
-            {
-                Config.LastDoubleCoinDate = "";
-                Config.DoubleCoinsUsedToday = 0;
-                V194Features.DismissSaveMe(gc);
-                m_verifyStage = 13;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 13 && elapsed >= 1.8)
-            {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "06_endgame_zh_x2.png"));
-                m_verifyStage = 14;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 14 && elapsed >= 0.3)
-            {
-                MenuUI.ActiveTab = 2;
-                MenuUI.OpenMenu();
-                m_verifyStage = 15;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 15 && elapsed >= 0.5)
-            {
-                Application.CaptureScreenshot(Path.Combine(m_verifyDir, "07_pcmenu_v13.png"));
-                m_verifyStage = 16;
-                m_stageStart = DateTime.UtcNow;
-            }
-            else if (m_verifyStage == 16 && elapsed >= 0.2)
+            else if (m_verifyStage == 8 && elapsed >= 0.2)
             {
                 Config.Language = "zh";
-                Config.WindowWidth = 540;
-                Config.WindowHeight = 960;
-                Config.ShowFpsHud = false;
+                Config.GameLanguage = "en";
                 Config.Save();
                 if (gc != null && gc.IsGameStarted) gc.Pause();
                 Application.Quit();
-                m_verifyStage = 17;
+                m_verifyStage = 9;
             }
         }
     }

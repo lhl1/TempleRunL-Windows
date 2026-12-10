@@ -13,9 +13,12 @@ namespace TempleRunPCMod
             // Window & Top Bar
             Add("title", "Temple Run — Windows 设置 " + PCConfig.AppVersion + " by " + PCConfig.AppAuthor, "Temple Run — Windows " + PCConfig.AppVersion + " by " + PCConfig.AppAuthor);
             Add("btn_pc_settings", "⚙ 设置(F1)", "⚙ Menu(F1)");
-            Add("btn_lang_short", "EN", "中文");
-            Add("toast_lang_zh", "已切换为简体中文（含游戏界面）", "Switched to Simplified Chinese");
-            Add("toast_lang_en", "Switched to English (Full Game)", "Switched to English (Full Game)");
+            Add("btn_gamelang_to_zh", "游戏:中文", "Game:ZH");
+            Add("btn_gamelang_to_en", "游戏:EN", "Game:EN");
+            Add("toast_menu_lang_zh", "PC 菜单已切换为简体中文", "PC Menu switched to Chinese");
+            Add("toast_menu_lang_en", "PC Menu switched to English", "PC Menu switched to English");
+            Add("toast_game_lang_zh", "游戏内语言已切换为简体中文", "In-Game language switched to Chinese");
+            Add("toast_game_lang_en", "游戏内语言已切换为英文 (原版)", "In-Game language switched to English");
             Add("btn_freecam_short", "📷 自由镜头(F2)", "📷 FreeCam(F2)");
             Add("btn_replay_flyin", "↻ 片头", "↻ Intro");
             Add("btn_restart_intro", "↻ 从开头重开", "↻ Restart Intro");
@@ -96,7 +99,8 @@ namespace TempleRunPCMod
             Add("lbl_show_fps", "左上角显示 FPS / 跑速", "Show FPS & Speed HUD");
             Add("lbl_key_hints", "局内底部显示操作提示", "Show Bottom Key Hints");
             Add("lbl_corner_btn", "主菜单/暂停显示 [PC 设置] 浮钮", "Show Corner [PC Menu] Button");
-            Add("lbl_lang", "菜单语言 / Language", "Menu Language / 语言");
+            Add("lbl_menu_lang", "PC 菜单语言 / Menu Language", "PC Menu Language");
+            Add("lbl_game_lang", "游戏内语言 / Game Language", "In-Game Language");
 
             // Tab 3: Save Manager & Tools
             Add("sec_save", "本地便携存档 (exe 同级 saves\\)", "Portable Saves (exe\\saves\\)");

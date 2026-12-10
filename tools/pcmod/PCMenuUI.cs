@@ -251,7 +251,7 @@ namespace TempleRunPCMod
                     float introW = 64f * scale;
                     float fcW = 104f * scale;
                     float menuW = 92f * scale;
-                    float langW = 46f * scale;
+                    float langW = 80f * scale;
 
                     curX -= quitW;
                     Rect rQuit = new Rect(curX, pad, quitW, btnH);
@@ -270,12 +270,12 @@ namespace TempleRunPCMod
                     m_overlayRects.Add(rMenu);
                     m_overlayRects.Add(rLang);
 
-                    if (GUI.Button(rLang, PCLocale.T(cfg, "btn_lang_short"), PCMenuTheme.StyleCornerButton))
+                    if (GUI.Button(rLang, PCLocale.T(cfg, cfg.GameLanguage == "zh" ? "btn_gamelang_to_en" : "btn_gamelang_to_zh"), PCMenuTheme.StyleCornerButton))
                     {
-                        cfg.Language = (cfg.Language == "zh") ? "en" : "zh";
+                        cfg.GameLanguage = (cfg.GameLanguage == "zh") ? "en" : "zh";
                         cfg.Save();
-                        GameLocalization.ApplyLanguage(cfg.Language);
-                        ShowToast(PCLocale.T(cfg, cfg.Language == "zh" ? "toast_lang_zh" : "toast_lang_en"));
+                        GameLocalization.ApplyLanguage(cfg.GameLanguage);
+                        ShowToast(PCLocale.T(cfg, cfg.GameLanguage == "zh" ? "toast_game_lang_zh" : "toast_game_lang_en"));
                     }
                     if (GUI.Button(rMenu, PCLocale.T(cfg, "btn_pc_settings"), PCMenuTheme.StyleCornerButton))
                     {
@@ -299,7 +299,7 @@ namespace TempleRunPCMod
                     float rstW = 96f * scale;
                     float fcW = 104f * scale;
                     float menuW = 92f * scale;
-                    float langW = 46f * scale;
+                    float langW = 80f * scale;
 
                     curX -= rstW;
                     Rect rRst = new Rect(curX, pad, rstW, btnH);
@@ -315,12 +315,12 @@ namespace TempleRunPCMod
                     m_overlayRects.Add(rMenu);
                     m_overlayRects.Add(rLang);
 
-                    if (GUI.Button(rLang, PCLocale.T(cfg, "btn_lang_short"), PCMenuTheme.StyleCornerButton))
+                    if (GUI.Button(rLang, PCLocale.T(cfg, cfg.GameLanguage == "zh" ? "btn_gamelang_to_en" : "btn_gamelang_to_zh"), PCMenuTheme.StyleCornerButton))
                     {
-                        cfg.Language = (cfg.Language == "zh") ? "en" : "zh";
+                        cfg.GameLanguage = (cfg.GameLanguage == "zh") ? "en" : "zh";
                         cfg.Save();
-                        GameLocalization.ApplyLanguage(cfg.Language);
-                        ShowToast(PCLocale.T(cfg, cfg.Language == "zh" ? "toast_lang_zh" : "toast_lang_en"));
+                        GameLocalization.ApplyLanguage(cfg.GameLanguage);
+                        ShowToast(PCLocale.T(cfg, cfg.GameLanguage == "zh" ? "toast_game_lang_zh" : "toast_game_lang_en"));
                     }
                     if (GUI.Button(rMenu, PCLocale.T(cfg, "btn_pc_settings"), PCMenuTheme.StyleCornerButton))
                     {
@@ -702,21 +702,38 @@ namespace TempleRunPCMod
             DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_corner_btn"), cfg.ShowCornerMenuButton, delegate(bool v) { cfg.ShowCornerMenuButton = v; cfg.Save(); });
 
             GUILayout.Space(6f);
-            GUILayout.Label(PCLocale.T(cfg, "lbl_lang"), PCMenuTheme.StyleLabelMuted);
+            GUILayout.Label(PCLocale.T(cfg, "lbl_menu_lang"), PCMenuTheme.StyleLabelMuted);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("简体中文", cfg.Language == "zh" ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton))
             {
                 cfg.Language = "zh";
                 cfg.Save();
-                GameLocalization.ApplyLanguage("zh");
-                ShowToast(PCLocale.T(cfg, "toast_lang_zh"));
+                ShowToast(PCLocale.T(cfg, "toast_menu_lang_zh"));
             }
             if (GUILayout.Button("English", cfg.Language == "en" ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton))
             {
                 cfg.Language = "en";
                 cfg.Save();
+                ShowToast(PCLocale.T(cfg, "toast_menu_lang_en"));
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(4f);
+            GUILayout.Label(PCLocale.T(cfg, "lbl_game_lang"), PCMenuTheme.StyleLabelMuted);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("简体中文", cfg.GameLanguage == "zh" ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton))
+            {
+                cfg.GameLanguage = "zh";
+                cfg.Save();
+                GameLocalization.ApplyLanguage("zh");
+                ShowToast(PCLocale.T(cfg, "toast_game_lang_zh"));
+            }
+            if (GUILayout.Button("English", cfg.GameLanguage == "en" ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton))
+            {
+                cfg.GameLanguage = "en";
+                cfg.Save();
                 GameLocalization.ApplyLanguage("en");
-                ShowToast(PCLocale.T(cfg, "toast_lang_en"));
+                ShowToast(PCLocale.T(cfg, "toast_game_lang_en"));
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
@@ -1068,6 +1085,7 @@ namespace TempleRunPCMod
             if (GUILayout.Button(PCLocale.T(cfg, "btn_reset_cfg"), PCMenuTheme.StyleButton, GUILayout.Height(34f)))
             {
                 cfg.ResetAllDefaults();
+                GameLocalization.ApplyLanguage(cfg.GameLanguage);
                 DisplayAdapter.ApplyGraphics(cfg);
                 DisplayAdapter.ApplyWindowMode(cfg);
                 Win32Window.SetAlwaysOnTop(cfg.AlwaysOnTop);

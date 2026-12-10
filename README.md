@@ -10,9 +10,9 @@
 ## 核心特性 / Features
 
 - **真·原生 Windows Direct3D 11 运行**：完整保留原版 3D 跑酷场景、水面着色器与远景雾效（已通过 `D3Dcompiler_47.dll` 重编译为原生桌面 `vs_4_0`/`ps_4_0` 着色器）、原版音效、角色与商店系统。
-- **全游戏实时中英双语切换 (`简体中文 ↔ English`)**：
-  - 不仅支持 PC 菜单，还完整本地化原版游戏 UI（主菜单、道具商店、目标任务 36 项成就、数据统计、暂停、新手教程提示、死因彩蛋结算与局内里程碑提示）。
-  - 通过右上角快捷栏 **`[EN]` / `[中文]`** 按钮或设置菜单随时热切换，立即同步替换自定义高清中文字体图集（`tr_zh_font`）与汉化 UI 美术图集（`MainMenu2x`、`egUI_Buttons2x`、`Tutorial`、`InterfaceTexture2x`），也可一键秒切回原版英文贴图与字体。
+- **菜单与游戏语言独立热切换 (`简体中文 ↔ English`)**：
+  - **PC 设置菜单语言**（默认：**简体中文**）与 **游戏内语言**（默认：**原版英文 English**）完全解耦、互不影响，可在设置菜单「音频体验」分页分别切换为中文或英文。
+  - 通过右上角快捷栏 **`[游戏:中文]` / `[游戏:EN]`** 随时一键热切换游戏内语言（含主菜单、道具商店、目标任务 36 项成就、数据统计、暂停、新手教程提示、死因彩蛋结算与局内里程碑提示），即时替换或还原高清中文字库（`tr_zh_font`）与汉化 UI 图集（`MainMenu2x`、`egUI_Buttons2x`、`Tutorial`、`InterfaceTexture2x`）。
 - **移植 `v1.9.4` 中文版经典玩法与系统增强**：
   - **救我一次 (`Save Me!`)**：死亡触发 4.8 秒倒计时复活确认（含高精度 **Scarlett Fox** 立绘），按每日首次免费 / 消耗天使之翼 / 500-1000-2000 金币复活继续奔跑（单局最多 3 次，可在设置中开关）。
   - **赛道角色里程碑标牌**：跑酷途中预告并播报超越经典角色里程碑（`Guy Dangerous 500m`、`Scarlett Fox 1000m`、`Barry Bones 2000m`、`Karma Lee 3500m`、`Montana Smith 5000m`、`Francisco 7500m`、`Zack Wonder 10000m`）以及个人最佳纪录（可在设置中开关）。
@@ -57,15 +57,15 @@
 
 ## 界面预览 / Screenshots
 
-| 简体中文主菜单（含全套汉化 UI 与双语切换） | 原版英文实时切换（点击右上角 `中文` 立即还原） |
+| 默认组合：中文菜单 + 英文游戏 (`Language=zh`, `GameLanguage=en`) | 反向组合：英文菜单 + 中文游戏 (`Language=en`, `GameLanguage=zh`) |
 | :---: | :---: |
-| ![Main Menu ZH](docs/screenshots/01_mainmenu_zh.png) | ![Main Menu EN](docs/screenshots/03_mainmenu_en.png) |
+| ![Default Menu ZH Game EN](docs/screenshots/01_default_menu_zh_game_en.png) | ![Menu EN Game ZH](docs/screenshots/03_menu_en_game_zh.png) |
+| **中文菜单 + 中文游戏（一键切换）** | **设置菜单独立双语开关（菜单 / 游戏分开切换）** |
+| ![Menu ZH Game ZH](docs/screenshots/02_menu_zh_game_zh.png) | ![PC Menu Dual Lang](docs/screenshots/04_pcmenu_dual_lang.png) |
 | **中文道具商店（中文字体 + 描述全汉化）** | **1280x720 宽屏跑酷与角色里程碑提示** |
 | ![Store ZH](docs/screenshots/02_store_zh.png) | ![Gameplay Milestone](docs/screenshots/04_gameplay_zh_milestone.png) |
 | **`v1.9.4` 救我一次 (`Save Me!`) 复活弹窗** | **中文死亡结算与本局金币 `x2` 按钮** |
 | ![Save Me ZH](docs/screenshots/05_saveme_zh.png) | ![EndGame x2](docs/screenshots/06_endgame_zh_x2.png) |
-| **桌面设置菜单 (`v1.3.0` 新增 `v1.9.4` 开关)** | **便携 `saves\` 槽位管理** |
-| ![PC Menu v1.3](docs/screenshots/07_pcmenu_v13.png) | ![Save Manager](docs/screenshots/03_pcmenu_saves.png) |
 
 ---
 
