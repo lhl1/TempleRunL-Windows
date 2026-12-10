@@ -1,24 +1,32 @@
-# Temple Run — Windows Edition `v1.2.0`
+# Temple Run — Windows Edition `v1.3.0`
 
 **Author / 作者：** **LHL**  
 **Repository：** [lhl1/TempleRunL-Windows](https://github.com/lhl1/TempleRunL-Windows)
 
-基于原版 **Temple Run (`v1.6.1`, Unity 4.5.5f1 Mono)** 引擎、资产与逻辑构建的 **原生 64 位 Windows Direct3D 11 桌面移植版**——无需任何安卓模拟器，无需安装 Unity 编辑器，解压即可双击游玩，并针对 Windows 桌面操作与功能做了全面重制与增强。
+基于原版 **Temple Run (`v1.6.1`, Unity 4.5.5f1 Mono)** 引擎、资产与逻辑构建的 **原生 64 位 Windows Direct3D 11 桌面移植版**——无需任何安卓模拟器，无需安装 Unity 编辑器，解压即可双击游玩，并融合 **Temple Run 中文版 (`v1.9.4`)** 本地化文本、美术图集与玩法机制，针对 Windows 桌面操作与功能做了全面重制与增强。
 
 ---
 
 ## 核心特性 / Features
 
 - **真·原生 Windows Direct3D 11 运行**：完整保留原版 3D 跑酷场景、水面着色器与远景雾效（已通过 `D3Dcompiler_47.dll` 重编译为原生桌面 `vs_4_0`/`ps_4_0` 着色器）、原版音效、角色与商店系统。
-- **专属 Windows 设置菜单 (`F1` / `Tab`)**：神庙金边石刻主题，内置 **简体中文 / English 双语实时热切换**：
+- **全游戏实时中英双语切换 (`简体中文 ↔ English`)**：
+  - 不仅支持 PC 菜单，还完整本地化原版游戏 UI（主菜单、道具商店、目标任务 36 项成就、数据统计、暂停、新手教程提示、死因彩蛋结算与局内里程碑提示）。
+  - 通过右上角快捷栏 **`[EN]` / `[中文]`** 按钮或设置菜单随时热切换，立即同步替换自定义高清中文字体图集（`tr_zh_font`）与汉化 UI 美术图集（`MainMenu2x`、`egUI_Buttons2x`、`Tutorial`、`InterfaceTexture2x`），也可一键秒切回原版英文贴图与字体。
+- **移植 `v1.9.4` 中文版经典玩法与系统增强**：
+  - **救我一次 (`Save Me!`)**：死亡触发 4.8 秒倒计时复活确认（含高精度 **Scarlett Fox** 立绘），按每日首次免费 / 消耗天使之翼 / 500-1000-2000 金币复活继续奔跑（单局最多 3 次，可在设置中开关）。
+  - **赛道角色里程碑标牌**：跑酷途中预告并播报超越经典角色里程碑（`Guy Dangerous 500m`、`Scarlett Fox 1000m`、`Barry Bones 2000m`、`Karma Lee 3500m`、`Montana Smith 5000m`、`Francisco 7500m`、`Zack Wonder 10000m`）以及个人最佳纪录（可在设置中开关）。
+  - **结算金币翻倍 (`x2`) & 每日神庙补给**：结算界面可将单局收获金币翻倍（每日 3 次），设置菜单「音频体验」分页新增「每日神庙补给」（每日免费领取 `+500 金币 +1 天使之翼`）。
+  - **道具独立刷新开关**：可自由启用或屏蔽 **大金币 (Mega Coin)**、**吸金磁铁 (Coin Magnet)**、**隐身护盾 (Invisibility)**、**极速冲刺 (Boost)** 的赛道刷新概率。
+- **专属 Windows 设置菜单 (`F1` / `Tab`)**：神庙金边石刻主题 6 分页桌面控制台：
   1. **显示与画质**：窗口化 / **无边框全屏** / 独占全屏（`F11` 或 `Alt+Enter` 秒切），竖屏经典 & 宽屏常用分辨率预设，**自适应宽屏（HUD 四角自动贴边）** vs **经典 9:16 黑边居中**，垂直同步（VSync）、帧率上限（30/60/120/144/无限）、MSAA（关/2x/4x/8x）、各向异性过滤、FOV 广角与 **窗口始终置顶**。
   2. **控制与按键**：**默认开启鼠标左键滑屏手势**（左键上下左右滑动对应跳/滑/转向，直道长按拖动倾斜，双击左键/右键触发天使之翼）；同时支持 **17 项键盘按键自定义录制改键**、倾斜灵敏度与商店/成就滚轮速度调节，以及 **Xbox / DirectInput 手柄**。
-  3. **音频与桌面体验**：音乐/音效音量双向同步、一键静音（`M`）、**切窗失焦自动暂停**、**后台静音**、跳过开场运镜、FPS/跑速 HUD 角标、底部键位提示条。
+  3. **音频与桌面体验 / v1.9.4**：音乐/音效音量双向同步、一键静音（`M`）、**切窗失焦自动暂停**、**后台静音**、跳过开场运镜、FPS/跑速 HUD 角标、底部键位提示条，以及 **v1.9.4 机制开关与每日神庙补给**。
   4. **便携 `saves\` 目录与槽位管理**：所有游戏进度与存档文件完全保存于 `dist\saves\`（不污染系统 `AppData`），支持自定义命名 **新建存档槽位**、**热加载切换槽位**、**删除指定槽位** 与 **删除/重置当前主存档**。
   5. **修改 / Mod 沙盒分页（默认全部关闭）**：无敌模式（含坠崖自动羽翼救援）、无限天使之翼、无绊倒硬直、自动转弯辅助、永久磁铁、空中二段跳、10x 金币倍率、全局时间流速（`0.25x–2x`）、奔跑速度倍率、即时道具触发、全角色解锁/满级商店、7 角色即时切换与隐藏结局彩蛋预览。
   6. **系统与重开控制**：支持 **从开头神庙动画重开 (`F5`)**、重播 8 秒航拍片头、快速重开本局 (`R`) 与带二次确认的安全退出。
 - **全状态自由镜头 / 摄影模式 (`F2`)**：主菜单、神庙开场动画、跑酷、暂停或结算死亡任意时刻按 `F2` 冻结并脱离游戏视角：`WASD/QE/Space/C` 自由飞行、`Shift/Alt` 调速、左/右键拖拽或 `L` 锁定准星旋转视角、滚轮调速、`Ctrl+滚轮` 缩放 FOV、`T` 切换时间流速（冻结 / `0.25x` 慢放 / 实时）、`H` 隐藏 UI、`R` 复位、`F12` 截图。
-- **防操作穿透**：通过 IL 拦截 NGUI `UICamera::Update` 与游戏输入，在开启设置菜单、弹窗、录键、自由镜头或悬停于右上角快捷栏时，点击、悬停、滚轮与按键绝不穿透至游戏底层。
+- **防操作穿透**：通过 IL 拦截 NGUI `UICamera::Update` 与游戏输入，在开启设置菜单、Save Me! 弹窗、录键、自由镜头或悬停于右上角快捷栏时，点击、悬停、滚轮与按键绝不穿透至游戏底层。
 
 ---
 
@@ -49,13 +57,15 @@
 
 ## 界面预览 / Screenshots
 
-| 主菜单与右上角快捷栏 | 6 分页设置菜单（修改 / Mod） |
+| 简体中文主菜单（含全套汉化 UI 与双语切换） | 原版英文实时切换（点击右上角 `中文` 立即还原） |
 | :---: | :---: |
-| ![Main Menu](docs/screenshots/01_mainmenu_v12.png) | ![Mods Tab](docs/screenshots/02_pcmenu_mod.png) |
-| **便携 `saves\` 槽位管理** | **自由镜头冻结视角** |
-| ![Save Manager](docs/screenshots/03_pcmenu_saves.png) | ![Free Camera](docs/screenshots/05_freecam_frozen.png) |
-| **1280x720 自适应宽屏实机** | **从开头动画重开** |
-| ![Widescreen](docs/screenshots/06_freecam_exit_widescreen.png) | ![Intro Cutscene](docs/screenshots/04_intro_restart.png) |
+| ![Main Menu ZH](docs/screenshots/01_mainmenu_zh.png) | ![Main Menu EN](docs/screenshots/03_mainmenu_en.png) |
+| **中文道具商店（中文字体 + 描述全汉化）** | **1280x720 宽屏跑酷与角色里程碑提示** |
+| ![Store ZH](docs/screenshots/02_store_zh.png) | ![Gameplay Milestone](docs/screenshots/04_gameplay_zh_milestone.png) |
+| **`v1.9.4` 救我一次 (`Save Me!`) 复活弹窗** | **中文死亡结算与本局金币 `x2` 按钮** |
+| ![Save Me ZH](docs/screenshots/05_saveme_zh.png) | ![EndGame x2](docs/screenshots/06_endgame_zh_x2.png) |
+| **桌面设置菜单 (`v1.3.0` 新增 `v1.9.4` 开关)** | **便携 `saves\` 槽位管理** |
+| ![PC Menu v1.3](docs/screenshots/07_pcmenu_v13.png) | ![Save Manager](docs/screenshots/03_pcmenu_saves.png) |
 
 ---
 
@@ -65,24 +75,27 @@
 TempleRun_PC/
 ├── dist/                      # 可直接分发的绿色运行目录（含 TempleRun.exe 与 TempleRun_Data/）
 ├── docs/screenshots/          # README 展示截图
-└── tools/                     # PC 移植构建链与 C# Mod 源码
-    ├── build_pcmod.ps1        # 一键编译并注入 IL 挂钩脚本
-    ├── PatchManaged.cs        # Mono.Cecil IL 挂钩工具
-    ├── AndroidStubs.cs        # Android 平台缺失类型的托管桩
-    ├── TempleRunPCMod.cs      # Bootstrap 入口与 PCModHost 宿主
-    ├── d3d11_compiler.py      # 桌面端 DXBC 着色器编译辅助
-    ├── port_assets.py         # 原版 Unity 资产桌面化转换脚本
-    └── pcmod/                 # 模块化桌面适配源码
-        ├── PCConfig.cs
-        ├── PCLocale.cs
-        ├── Win32Window.cs
-        ├── DisplayAdapter.cs
-        ├── PCInputHandler.cs
-        ├── PCMenuTheme.cs
-        ├── PCMenuUI.cs
-        ├── SaveManager.cs
-        ├── FreeCameraController.cs
-        └── ModManager.cs
+├── tools/                     # PC 移植构建链与 C# Mod 源码
+│   ├── build_localization.py  # 从中文版 v1.9.4 与微软雅黑生成双语字体与汉化图集
+│   ├── build_pcmod.ps1        # 一键编译并注入 IL 挂钩脚本
+│   ├── PatchManaged.cs        # Mono.Cecil IL 挂钩工具
+│   ├── AndroidStubs.cs        # Android 平台缺失类型的托管桩
+│   ├── TempleRunPCMod.cs      # Bootstrap 入口与 PCModHost 宿主
+│   ├── d3d11_compiler.py      # 桌面端 DXBC 着色器编译辅助
+│   ├── port_assets.py         # 原版 Unity 资产桌面化转换脚本
+│   └── pcmod/                 # 模块化桌面适配源码
+│       ├── PCConfig.cs
+│       ├── PCLocale.cs
+│       ├── GameLocalization.cs
+│       ├── V194Features.cs
+│       ├── Win32Window.cs
+│       ├── DisplayAdapter.cs
+│       ├── PCInputHandler.cs
+│       ├── PCMenuTheme.cs
+│       ├── PCMenuUI.cs
+│       ├── SaveManager.cs
+│       ├── FreeCameraController.cs
+│       └── ModManager.cs
 ```
 
 如需修改 `tools\TempleRunPCMod.cs` 或 `tools\pcmod\*.cs` 并重新生成：

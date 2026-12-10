@@ -13,6 +13,9 @@ namespace TempleRunPCMod
             // Window & Top Bar
             Add("title", "Temple Run — Windows 设置 " + PCConfig.AppVersion + " by " + PCConfig.AppAuthor, "Temple Run — Windows " + PCConfig.AppVersion + " by " + PCConfig.AppAuthor);
             Add("btn_pc_settings", "⚙ 设置(F1)", "⚙ Menu(F1)");
+            Add("btn_lang_short", "EN", "中文");
+            Add("toast_lang_zh", "已切换为简体中文（含游戏界面）", "Switched to Simplified Chinese");
+            Add("toast_lang_en", "Switched to English (Full Game)", "Switched to English (Full Game)");
             Add("btn_freecam_short", "📷 自由镜头(F2)", "📷 FreeCam(F2)");
             Add("btn_replay_flyin", "↻ 片头", "↻ Intro");
             Add("btn_restart_intro", "↻ 从开头重开", "↻ Restart Intro");
@@ -210,6 +213,32 @@ namespace TempleRunPCMod
             Add("toast_tweet_shot", "战绩截图已保存至 Screenshots\\{0}", "Run summary screenshot saved to Screenshots\\{0}");
             Add("toast_no_iap", "Windows 离线版不支持内购，可在[修改Mod]页直接测试或通过跑酷获取金币", "Offline Windows edition disables IAP; use Mods tab or earn coins in-game");
             Add("toast_no_save", "暂未找到可备份的存档文件（完成一局游戏或调整角色后会自动生成）", "No active save file yet (finish one run first)");
+
+            // v1.9.4 Gameplay & Localization
+            Add("sec_v194", "v1.9.4 中文版新增机制与道具开关", "v1.9.4 Mechanics & Powerup Toggles");
+            Add("lbl_enable_saveme", "死亡时弹出 [救我一次] 复活提示", "Enable [Save Me!] Revive Prompt");
+            Add("lbl_enable_milestones", "赛道角色里程碑距离提示牌", "Track Character Milestone Markers");
+            Add("lbl_spawn_megacoin", "允许生成 大金币 (Mega Coin)", "Spawn Mega Coin Powerup");
+            Add("lbl_spawn_magnet", "允许生成 吸金磁铁 (Coin Magnet)", "Spawn Coin Magnet Powerup");
+            Add("lbl_spawn_invinc", "允许生成 隐身护盾 (Invisibility)", "Spawn Invisibility Powerup");
+            Add("lbl_spawn_boost", "允许生成 极速冲刺 (Boost)", "Spawn Boost Powerup");
+            Add("btn_daily_supply", "领取每日神庙补给 (+500 金币 +1 天使之翼)", "Claim Daily Temple Supply (+500 Coins +1 Wing)");
+            Add("btn_daily_claimed", "今日神庙补给已领取", "Daily Temple Supply Claimed");
+            Add("toast_daily_claimed", "已领取每日补给: +500 金币, +1 天使之翼", "Daily supply claimed: +500 Coins, +1 Angel Wing");
+
+            Add("saveme_title", "救我一次！ (Save Me!)", "Save Me!");
+            Add("saveme_desc", "恶魔猴正在逼近…\n在 {0} 秒内立即复活继续奔跑！", "Continue your run right now?\nCountdown: {0}s");
+            Add("saveme_cost_free", "本次消耗: 今日首次免费复活", "Cost: Today's Free Revive");
+            Add("saveme_cost_wing", "本次消耗: 天使之翼 x1 (剩余 {0})", "Cost: 1 Angel Wing ({0} left)");
+            Add("saveme_cost_coins", "本次消耗: {0} 金币", "Cost: {0} Coins");
+            Add("saveme_btn_skip", "放弃 (Esc)", "Skip (Esc)");
+            Add("saveme_btn_revive", "立即复活 (Space/Enter)", "Save Me! (Space/Enter)");
+            Add("toast_saveme_revive", "已使用救我一次复活继续奔跑！", "Revived via Save Me!");
+
+            Add("milestone_ahead", "前方 {1}m 处里程碑: {0}", "Milestone ahead in {1}m: {0}");
+            Add("milestone_passed", "已超越 {0} ({1}m) 里程碑！", "Passed {0} milestone ({1}m)!");
+            Add("btn_double_coins", "本局金币 x2 (+{0}) [今日剩 {1} 次]", "Double Run Coins x2 (+{0}) [{1} left]");
+            Add("toast_doubled_coins", "本局收获已翻倍: 额外 +{0} 金币！", "Run coins doubled: +{0} Bonus Coins!");
         }
 
         private static void Add(string key, string zh, string en)

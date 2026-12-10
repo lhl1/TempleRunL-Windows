@@ -41,8 +41,14 @@ namespace TempleRunPCMod
             get
             {
                 return IsMenuOpen || ShowExitConfirm || ShowResetSaveConfirm ||
-                       m_pendingDeleteSlot != null || m_rebinding.HasValue;
+                       m_pendingDeleteSlot != null || m_rebinding.HasValue ||
+                       V194Features.IsSaveMeShowing;
             }
+        }
+
+        public void RegisterExternalOverlayRect(Rect r)
+        {
+            m_overlayRects.Add(r);
         }
 
         public bool IsRebinding
@@ -245,6 +251,7 @@ namespace TempleRunPCMod
                     float introW = 64f * scale;
                     float fcW = 104f * scale;
                     float menuW = 92f * scale;
+                    float langW = 46f * scale;
 
                     curX -= quitW;
                     Rect rQuit = new Rect(curX, pad, quitW, btnH);
@@ -254,12 +261,22 @@ namespace TempleRunPCMod
                     Rect rFc = new Rect(curX, pad, fcW, btnH);
                     curX -= (menuW + 4f);
                     Rect rMenu = new Rect(curX, pad, menuW, btnH);
+                    curX -= (langW + 4f);
+                    Rect rLang = new Rect(curX, pad, langW, btnH);
 
                     m_overlayRects.Add(rQuit);
                     m_overlayRects.Add(rIntro);
                     m_overlayRects.Add(rFc);
                     m_overlayRects.Add(rMenu);
+                    m_overlayRects.Add(rLang);
 
+                    if (GUI.Button(rLang, PCLocale.T(cfg, "btn_lang_short"), PCMenuTheme.StyleCornerButton))
+                    {
+                        cfg.Language = (cfg.Language == "zh") ? "en" : "zh";
+                        cfg.Save();
+                        GameLocalization.ApplyLanguage(cfg.Language);
+                        ShowToast(PCLocale.T(cfg, cfg.Language == "zh" ? "toast_lang_zh" : "toast_lang_en"));
+                    }
                     if (GUI.Button(rMenu, PCLocale.T(cfg, "btn_pc_settings"), PCMenuTheme.StyleCornerButton))
                     {
                         OpenMenu();
@@ -282,6 +299,7 @@ namespace TempleRunPCMod
                     float rstW = 96f * scale;
                     float fcW = 104f * scale;
                     float menuW = 92f * scale;
+                    float langW = 46f * scale;
 
                     curX -= rstW;
                     Rect rRst = new Rect(curX, pad, rstW, btnH);
@@ -289,11 +307,21 @@ namespace TempleRunPCMod
                     Rect rFc = new Rect(curX, pad, fcW, btnH);
                     curX -= (menuW + 4f);
                     Rect rMenu = new Rect(curX, pad, menuW, btnH);
+                    curX -= (langW + 4f);
+                    Rect rLang = new Rect(curX, pad, langW, btnH);
 
                     m_overlayRects.Add(rRst);
                     m_overlayRects.Add(rFc);
                     m_overlayRects.Add(rMenu);
+                    m_overlayRects.Add(rLang);
 
+                    if (GUI.Button(rLang, PCLocale.T(cfg, "btn_lang_short"), PCMenuTheme.StyleCornerButton))
+                    {
+                        cfg.Language = (cfg.Language == "zh") ? "en" : "zh";
+                        cfg.Save();
+                        GameLocalization.ApplyLanguage(cfg.Language);
+                        ShowToast(PCLocale.T(cfg, cfg.Language == "zh" ? "toast_lang_zh" : "toast_lang_en"));
+                    }
                     if (GUI.Button(rMenu, PCLocale.T(cfg, "btn_pc_settings"), PCMenuTheme.StyleCornerButton))
                     {
                         OpenMenu();
@@ -680,13 +708,43 @@ namespace TempleRunPCMod
             {
                 cfg.Language = "zh";
                 cfg.Save();
+                GameLocalization.ApplyLanguage("zh");
+                ShowToast(PCLocale.T(cfg, "toast_lang_zh"));
             }
             if (GUILayout.Button("English", cfg.Language == "en" ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton))
             {
                 cfg.Language = "en";
                 cfg.Save();
+                GameLocalization.ApplyLanguage("en");
+                ShowToast(PCLocale.T(cfg, "toast_lang_en"));
             }
             GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
+
+            GUILayout.Space(6f);
+            GUILayout.BeginVertical(PCMenuTheme.StyleCard);
+            GUILayout.Label(PCLocale.T(cfg, "sec_v194"), PCMenuTheme.StyleSectionHeader);
+            GUILayout.Space(4f);
+
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_enable_saveme"), cfg.EnableSaveMe, delegate(bool v) { cfg.EnableSaveMe = v; cfg.Save(); });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_enable_milestones"), cfg.EnableMilestones, delegate(bool v) { cfg.EnableMilestones = v; cfg.Save(); });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_spawn_megacoin"), cfg.EnableSpawnMegaCoin, delegate(bool v) { cfg.EnableSpawnMegaCoin = v; cfg.Save(); });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_spawn_magnet"), cfg.EnableSpawnMagnet, delegate(bool v) { cfg.EnableSpawnMagnet = v; cfg.Save(); });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_spawn_invinc"), cfg.EnableSpawnInvisibility, delegate(bool v) { cfg.EnableSpawnInvisibility = v; cfg.Save(); });
+            DrawToggleRow(cfg, PCLocale.T(cfg, "lbl_spawn_boost"), cfg.EnableSpawnBoost, delegate(bool v) { cfg.EnableSpawnBoost = v; cfg.Save(); });
+
+            GUILayout.Space(4f);
+            bool canClaim = V194Features.CanClaimDailySupply(cfg);
+            if (GUILayout.Button(
+                PCLocale.T(cfg, canClaim ? "btn_daily_supply" : "btn_daily_claimed"),
+                canClaim ? PCMenuTheme.StyleButtonAccent : PCMenuTheme.StyleButton,
+                GUILayout.Height(30f)))
+            {
+                if (V194Features.ClaimDailySupply(cfg))
+                {
+                    ShowToast(PCLocale.T(cfg, "toast_daily_claimed"));
+                }
+            }
             GUILayout.EndVertical();
         }
 

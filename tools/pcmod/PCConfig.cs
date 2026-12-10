@@ -45,7 +45,7 @@ namespace TempleRunPCMod
 
     public sealed class PCConfig
     {
-        public const string AppVersion = "v1.2.0";
+        public const string AppVersion = "v1.3.0";
         public const string AppAuthor = "LHL";
         public string Language = "zh";
 
@@ -76,6 +76,18 @@ namespace TempleRunPCMod
         public bool ShowFpsHud = false;
         public bool ShowKeyHints = true;
         public bool ShowCornerMenuButton = true;
+
+        // v1.9.4 Gameplay Features
+        public bool EnableSaveMe = true;
+        public bool EnableMilestones = true;
+        public bool EnableSpawnMegaCoin = true;
+        public bool EnableSpawnMagnet = true;
+        public bool EnableSpawnInvisibility = true;
+        public bool EnableSpawnBoost = true;
+        public string LastFreeSaveDate = "";
+        public string LastDailyRewardDate = "";
+        public string LastDoubleCoinDate = "";
+        public int DoubleCoinsUsedToday = 0;
 
         private string m_iniPath;
 
@@ -187,6 +199,12 @@ namespace TempleRunPCMod
             ShowFpsHud = false;
             ShowKeyHints = true;
             ShowCornerMenuButton = true;
+            EnableSaveMe = true;
+            EnableMilestones = true;
+            EnableSpawnMegaCoin = true;
+            EnableSpawnMagnet = true;
+            EnableSpawnInvisibility = true;
+            EnableSpawnBoost = true;
             ResetKeyBindings();
         }
 
@@ -274,6 +292,22 @@ namespace TempleRunPCMod
                 else if (k == "ShowKeyHints") ShowKeyHints = ParseBool(v, ShowKeyHints);
                 else if (k == "ShowCornerMenuButton") ShowCornerMenuButton = ParseBool(v, ShowCornerMenuButton);
             }
+            else if (section == "Gameplay")
+            {
+                if (k == "EnableSaveMe") EnableSaveMe = ParseBool(v, EnableSaveMe);
+                else if (k == "EnableMilestones") EnableMilestones = ParseBool(v, EnableMilestones);
+                else if (k == "EnableSpawnMegaCoin") EnableSpawnMegaCoin = ParseBool(v, EnableSpawnMegaCoin);
+                else if (k == "EnableSpawnMagnet") EnableSpawnMagnet = ParseBool(v, EnableSpawnMagnet);
+                else if (k == "EnableSpawnInvisibility") EnableSpawnInvisibility = ParseBool(v, EnableSpawnInvisibility);
+                else if (k == "EnableSpawnBoost") EnableSpawnBoost = ParseBool(v, EnableSpawnBoost);
+            }
+            else if (section == "Progress")
+            {
+                if (k == "LastFreeSaveDate") LastFreeSaveDate = v;
+                else if (k == "LastDailyRewardDate") LastDailyRewardDate = v;
+                else if (k == "LastDoubleCoinDate") LastDoubleCoinDate = v;
+                else if (k == "DoubleCoinsUsedToday") DoubleCoinsUsedToday = Mathf.Clamp(ParseInt(v, DoubleCoinsUsedToday), 0, 99);
+            }
         }
 
         public void Save()
@@ -323,6 +357,20 @@ namespace TempleRunPCMod
             sb.AppendLine("ShowFpsHud=" + (ShowFpsHud ? "true" : "false"));
             sb.AppendLine("ShowKeyHints=" + (ShowKeyHints ? "true" : "false"));
             sb.AppendLine("ShowCornerMenuButton=" + (ShowCornerMenuButton ? "true" : "false"));
+            sb.AppendLine();
+            sb.AppendLine("[Gameplay]");
+            sb.AppendLine("EnableSaveMe=" + (EnableSaveMe ? "true" : "false"));
+            sb.AppendLine("EnableMilestones=" + (EnableMilestones ? "true" : "false"));
+            sb.AppendLine("EnableSpawnMegaCoin=" + (EnableSpawnMegaCoin ? "true" : "false"));
+            sb.AppendLine("EnableSpawnMagnet=" + (EnableSpawnMagnet ? "true" : "false"));
+            sb.AppendLine("EnableSpawnInvisibility=" + (EnableSpawnInvisibility ? "true" : "false"));
+            sb.AppendLine("EnableSpawnBoost=" + (EnableSpawnBoost ? "true" : "false"));
+            sb.AppendLine();
+            sb.AppendLine("[Progress]");
+            sb.AppendLine("LastFreeSaveDate=" + (LastFreeSaveDate ?? ""));
+            sb.AppendLine("LastDailyRewardDate=" + (LastDailyRewardDate ?? ""));
+            sb.AppendLine("LastDoubleCoinDate=" + (LastDoubleCoinDate ?? ""));
+            sb.AppendLine("DoubleCoinsUsedToday=" + DoubleCoinsUsedToday.ToString(CultureInfo.InvariantCulture));
 
             try
             {

@@ -107,6 +107,7 @@ class PatchManaged
         var mBlockCam = asm.MainModule.Import(FindMethod(bootType, "ShouldBlockGameCamera"));
         var mBeforeKill = asm.MainModule.Import(FindMethod(bootType, "OnBeforePlayerKill"));
         var mBeforeStumble = asm.MainModule.Import(FindMethod(bootType, "OnBeforePlayerStumble"));
+        var mBeforeEndGame = asm.MainModule.Import(FindMethod(bootType, "OnBeforeEndGame"));
         var mRecPath = asm.MainModule.Import(FindMethod(bootType, "GetRecordFilePath"));
         var mAltRecPath = asm.MainModule.Import(FindMethod(bootType, "GetAltRecordFilePath"));
         var mDummyPath = asm.MainModule.Import(FindMethod(bootType, "GetDummyFilePath"));
@@ -133,6 +134,17 @@ class PatchManaged
                     il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
                     il.InsertBefore(first, il.Create(OpCodes.Call, mCtrlUpd));
                     Console.WriteLine("  Hooked GameController::Update -> Bootstrap.OnControllerUpdate");
+                }
+                var endM = FindMethod(td, "EndGame");
+                if (endM != null && endM.Body != null)
+                {
+                    var il = endM.Body.CilWorker;
+                    var first = endM.Body.Instructions[0];
+                    il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
+                    il.InsertBefore(first, il.Create(OpCodes.Call, mBeforeEndGame));
+                    il.InsertBefore(first, il.Create(OpCodes.Brfalse, first));
+                    il.InsertBefore(first, il.Create(OpCodes.Ret));
+                    Console.WriteLine("  Guarded GameController::EndGame -> Bootstrap.OnBeforeEndGame");
                 }
             }
             else if (td.Name == "PCInput")
