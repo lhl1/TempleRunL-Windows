@@ -1,0 +1,14 @@
+# Python bytecode
+tools/__pycache__/
+*.pyc
+*.pyo
+
+# Runtime portable saves, screenshots, configs, and logs
+dist/saves/
+dist/Screenshots/
+dist/Saves_Backup/
+dist/TempleRunPC.ini
+dist/TempleRun_Data/output_log.txt
+dist/screenshot.png
+TempleRunPC.ini
+output_log.txt

@@ -1,0 +1,98 @@
+# Temple Run — Windows Edition `v1.2.0`
+
+**Author / 作者：** **LHL**  
+**Repository：** [lhl1/TempleRunL-Windows](https://github.com/lhl1/TempleRunL-Windows)
+
+基于原版 **Temple Run (`v1.6.1`, Unity 4.5.5f1 Mono)** 引擎、资产与逻辑构建的 **原生 64 位 Windows Direct3D 11 桌面移植版**——无需任何安卓模拟器，无需安装 Unity 编辑器，解压即可双击游玩，并针对 Windows 桌面操作与功能做了全面重制与增强。
+
+---
+
+## 核心特性 / Features
+
+- **真·原生 Windows Direct3D 11 运行**：完整保留原版 3D 跑酷场景、水面着色器与远景雾效（已通过 `D3Dcompiler_47.dll` 重编译为原生桌面 `vs_4_0`/`ps_4_0` 着色器）、原版音效、角色与商店系统。
+- **专属 Windows 设置菜单 (`F1` / `Tab`)**：神庙金边石刻主题，内置 **简体中文 / English 双语实时热切换**：
+  1. **显示与画质**：窗口化 / **无边框全屏** / 独占全屏（`F11` 或 `Alt+Enter` 秒切），竖屏经典 & 宽屏常用分辨率预设，**自适应宽屏（HUD 四角自动贴边）** vs **经典 9:16 黑边居中**，垂直同步（VSync）、帧率上限（30/60/120/144/无限）、MSAA（关/2x/4x/8x）、各向异性过滤、FOV 广角与 **窗口始终置顶**。
+  2. **控制与按键**：**默认开启鼠标左键滑屏手势**（左键上下左右滑动对应跳/滑/转向，直道长按拖动倾斜，双击左键/右键触发天使之翼）；同时支持 **17 项键盘按键自定义录制改键**、倾斜灵敏度与商店/成就滚轮速度调节，以及 **Xbox / DirectInput 手柄**。
+  3. **音频与桌面体验**：音乐/音效音量双向同步、一键静音（`M`）、**切窗失焦自动暂停**、**后台静音**、跳过开场运镜、FPS/跑速 HUD 角标、底部键位提示条。
+  4. **便携 `saves\` 目录与槽位管理**：所有游戏进度与存档文件完全保存于 `dist\saves\`（不污染系统 `AppData`），支持自定义命名 **新建存档槽位**、**热加载切换槽位**、**删除指定槽位** 与 **删除/重置当前主存档**。
+  5. **修改 / Mod 沙盒分页（默认全部关闭）**：无敌模式（含坠崖自动羽翼救援）、无限天使之翼、无绊倒硬直、自动转弯辅助、永久磁铁、空中二段跳、10x 金币倍率、全局时间流速（`0.25x–2x`）、奔跑速度倍率、即时道具触发、全角色解锁/满级商店、7 角色即时切换与隐藏结局彩蛋预览。
+  6. **系统与重开控制**：支持 **从开头神庙动画重开 (`F5`)**、重播 8 秒航拍片头、快速重开本局 (`R`) 与带二次确认的安全退出。
+- **全状态自由镜头 / 摄影模式 (`F2`)**：主菜单、神庙开场动画、跑酷、暂停或结算死亡任意时刻按 `F2` 冻结并脱离游戏视角：`WASD/QE/Space/C` 自由飞行、`Shift/Alt` 调速、左/右键拖拽或 `L` 锁定准星旋转视角、滚轮调速、`Ctrl+滚轮` 缩放 FOV、`T` 切换时间流速（冻结 / `0.25x` 慢放 / 实时）、`H` 隐藏 UI、`R` 复位、`F12` 截图。
+- **防操作穿透**：通过 IL 拦截 NGUI `UICamera::Update` 与游戏输入，在开启设置菜单、弹窗、录键、自由镜头或悬停于右上角快捷栏时，点击、悬停、滚轮与按键绝不穿透至游戏底层。
+
+---
+
+## 快速开始 / Quick Start
+
+1. 从 [Releases](https://github.com/lhl1/TempleRunL-Windows/releases) 下载最新便携压缩包并解压（或克隆本仓库运行 `dist\TempleRun.exe`）。
+2. 双击 **`dist\TempleRun.exe`** 即可运行。
+3. 配置文件 `TempleRunPC.ini`、存档文件夹 `saves\` 与截图文件夹 `Screenshots\` 均会自动生成于 `dist\` 同级目录，绿色便携。
+
+---
+
+## 操作说明 / Controls
+
+| 操作 | 鼠标手势（默认开启） | 键盘快捷键 |
+| --- | --- | --- |
+| **跳跃** | 按住左键向上滑 | `W` / `↑` / `Space` |
+| **滑铲** | 按住左键向下滑 | `S` / `↓` / `Ctrl` |
+| **左/右转弯与倾斜** | 按住左键左/右滑（直道拖动倾斜） | `A` / `D` 或 `←` / `→`（纯倾斜：`Q`/`E`/`Z`/`X`） |
+| **天使之翼 / 复活** | 双击左键 或 点击右键 | `F` 或 双击 `Space` |
+| **打开 PC 设置菜单** | 点击右上角 `⚙ 设置(F1)` | `F1` / `Tab` |
+| **自由镜头 / 拍照模式** | 点击右上角 `📷 自由镜头(F2)` | `F2`（按 `F2` 或 `Esc` 退出） |
+| **暂停 / 恢复** | 点击右下角暂停图标 | `Esc` / `P` |
+| **快捷重开 / 开头动画重开** | 点击菜单对应按钮 | `R` / `F5` |
+| **切换无边框全屏 / 窗口** | — | `F11` / `Alt+Enter` |
+| **截图 / 全局静音** | — | `F12` / `M` |
+
+---
+
+## 界面预览 / Screenshots
+
+| 主菜单与右上角快捷栏 | 6 分页设置菜单（修改 / Mod） |
+| :---: | :---: |
+| ![Main Menu](docs/screenshots/01_mainmenu_v12.png) | ![Mods Tab](docs/screenshots/02_pcmenu_mod.png) |
+| **便携 `saves\` 槽位管理** | **自由镜头冻结视角** |
+| ![Save Manager](docs/screenshots/03_pcmenu_saves.png) | ![Free Camera](docs/screenshots/05_freecam_frozen.png) |
+| **1280x720 自适应宽屏实机** | **从开头动画重开** |
+| ![Widescreen](docs/screenshots/06_freecam_exit_widescreen.png) | ![Intro Cutscene](docs/screenshots/04_intro_restart.png) |
+
+---
+
+## 项目结构与二次构建 / Build Instructions
+
+```text
+TempleRun_PC/
+├── dist/                      # 可直接分发的绿色运行目录（含 TempleRun.exe 与 TempleRun_Data/）
+├── docs/screenshots/          # README 展示截图
+└── tools/                     # PC 移植构建链与 C# Mod 源码
+    ├── build_pcmod.ps1        # 一键编译并注入 IL 挂钩脚本
+    ├── PatchManaged.cs        # Mono.Cecil IL 挂钩工具
+    ├── AndroidStubs.cs        # Android 平台缺失类型的托管桩
+    ├── TempleRunPCMod.cs      # Bootstrap 入口与 PCModHost 宿主
+    ├── d3d11_compiler.py      # 桌面端 DXBC 着色器编译辅助
+    ├── port_assets.py         # 原版 Unity 资产桌面化转换脚本
+    └── pcmod/                 # 模块化桌面适配源码
+        ├── PCConfig.cs
+        ├── PCLocale.cs
+        ├── Win32Window.cs
+        ├── DisplayAdapter.cs
+        ├── PCInputHandler.cs
+        ├── PCMenuTheme.cs
+        ├── PCMenuUI.cs
+        ├── SaveManager.cs
+        ├── FreeCameraController.cs
+        └── ModManager.cs
+```
+
+如需修改 `tools\TempleRunPCMod.cs` 或 `tools\pcmod\*.cs` 并重新生成：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\build_pcmod.ps1
+```
+
+需要已安装的 .NET Framework (`v3.5\csc.exe` 与 `v4.0.30319\csc.exe`)，脚本会自动从 `tools\orig_managed\` 恢复原始 DLL 后重新编译并完成 IL 注入。
+
+---
+
+**Author: LHL** — Built for native Windows desktop play.
